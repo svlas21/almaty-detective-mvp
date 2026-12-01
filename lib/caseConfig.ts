@@ -56,6 +56,17 @@ export const CASES: Record<string, CaseConfig> = {
       { characterId: "ea6167fb-4eea-5e08-ae65-e5fce24e6a6c", toLocationId: ALMATY_GUVD, afterEvidenceId: "0146fe89-1029-5d65-87bb-f750dfe7ad2d" },
     ],
   },
+  // Дело №9700 «Проявка» — обучающее (сид: supabase/071_seed_case_9700.sql, tools/export_case_9700.py)
+  "f03599bb-505a-51d3-ae5e-a445477488b8": {
+    number: "9700",
+    name: "Проявка",
+    agency: "ГУВД г. Алматы",
+    city: "Алматы",
+    start: new Date(1996, 7, 24, 9, 30),
+    organizerQuestion: "Кто убил фотографа Олега Мельникова?",
+    refTrips: 3,
+    relocations: [],
+  },
 };
 
 /** Запасной вариант для дела без записи: нейтральные подписи, без перемещений. */
