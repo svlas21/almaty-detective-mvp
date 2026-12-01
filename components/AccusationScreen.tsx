@@ -224,6 +224,20 @@ export default function AccusationScreen({ sessionId, collectedEvidence, people 
             <RichText text={endingText} className="rt-ending" />
           </div>
         </Sheet>
+        {caseCfg.revealVideo && (
+          <section className="reveal-video" aria-label="Как всё было: видео">
+            <h2 className="reveal-video-title">Как всё было</h2>
+            <div className="reveal-video-frame">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${caseCfg.revealVideo}?rel=0&modestbranding=1`}
+                title="Как всё было"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+          </section>
+        )}
         <CaseResult sessionId={sessionId} />
         {debrief && <DebriefView debrief={debrief} />}
       </>

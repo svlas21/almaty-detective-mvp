@@ -32,6 +32,8 @@ export type CaseConfig = {
   refTrips: number;
   /** где человек оказывается по ходу дела (задержан → в управлении) */
   relocations: Relocation[];
+  /** видео «Как всё было» после финала: id ролика YouTube (необязательно) */
+  revealVideo?: string;
 };
 
 const ALMATY_GUVD = "006a31f4-baeb-5b53-9a87-6a397ba18362";
@@ -46,6 +48,7 @@ export const CASES: Record<string, CaseConfig> = {
     start: new Date(1996, 10, 25, 9, 10),
     organizerQuestion: "Кто организовал похищение и убийство Игоря Сартакова?",
     refTrips: 12,
+    revealVideo: "WDBAM9vzL_0",
     relocations: [
       // Фархад — в ГУВД после звонка шефа «Мамаджанов задержан»
       { characterId: "5b4c1ece-ba00-50d6-9113-73e03e05ccd8", toLocationId: ALMATY_GUVD, afterCallId: "a9349cc1-fa86-51b9-9a9b-009f15f0cbde" },
