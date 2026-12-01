@@ -62,7 +62,7 @@ def loc(id_, name, desc, image, preview, x, y, searchable, unlock, yaw=None, pit
 loc(L_GUVD, "ГУВД города Алматы", "Суббота, утро. Жара с самого утра. Эксперты на месте.", None, None, 68.7, 47.5, False, None, from_guvd=True)
 loc(L_ATELIER, "Фотоателье «Кадр» на Гоголя",
     "Гоголя, угол Фурманова. Фотоателье на первом этаже жилого дома. Табличка «Закрыто».",
-    IMG + "atelier-pano.jpg", IMG + "atelier-preview.jpg", 66.0, 38.5, True, [EV["report"]], yaw=0, pitch=-12)
+    IMG + "atelier-pano.jpg", IMG + "atelier-preview.jpg", 66.0, 38.5, True, [EV["report"]], yaw=25, pitch=-18)
 loc(L_GARAGE, "Гараж №47 в ГСК на Ташкентской",
     "Ташкентская. Ряд железных гаражей, сухая трава. Ворота сорок седьмого открыты.",
     IMG + "garage.jpg", IMG + "garage.jpg", 60.8, 60.9, False, [EV["A1"]])
@@ -231,7 +231,7 @@ debrief = {"title": "Как всё было на самом деле", "truth": 
                      "why_not": "Вечер был у тёщи при двадцати гостях. След на штативе не его."}]}
 w("insert into case_accusation (case_id, required_evidence_ids, organizer_options, correct_organizer_character_id, accomplices, ending_text, debrief, required_hints) values "
   f"({q(CASE)}, {arr([EV['E2b'], EV['E7a'], EV['E5a']])}, "
-  f"{j([{'character_id': CH['kol'], 'label': 'Вадим Колесников'}, {'character_id': CH['zh'], 'label': 'Ерлан Жумабаев'}])}, {q(CH['kol'])}, '[]'::jsonb, "
+  f"{j([{'character_id': CH['kol'], 'label': 'Вадим Колесников'}, {'character_id': CH['zh'], 'label': 'Ерлан Жумабаев'}])}, {q(CH['kol'])}, {j([{'character_id': CH['zh'], 'question': 'Роль: Ерлан Жумабаев', 'required_reaction_evidence_id': EV['E2c'], 'options': [{'label': 'Не причастен к убийству', 'correct': True}, {'label': 'Соучастник убийства', 'correct': False}, {'label': 'Организатор: нанял Колесникова', 'correct': False}]}])}, "
   f"{q('Колесникова взяли в гараже на Ташкентской. Деньги, пятьсот долларов, нашли у Мельникова в кармане: он не успел их спрятать. Ограбления не было. Был фотограф, который брал деньги за чужие кадры, и клиент, который не захотел платить второй раз. Дело №9700 закрыто.')}, "
   f"{j(debrief)}, "
   f"{j({EV['E2b']: 'не доказано, что штатив держал обвиняемый.', EV['E7a']: 'не доказано, что на обвиняемом была кровь убитого.', EV['E5a']: 'не доказан мотив: что было на снимке и почему за него платили.'})});")
