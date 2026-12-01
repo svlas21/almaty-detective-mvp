@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import RichText, { tp } from "@/components/RichText";
 import { clockLabel, dayLabel, gameDate } from "@/lib/gameClock";
+import { useCase } from "@/components/CaseContext";
 
 /**
  * Ежедневник следователя: всё, что сделано по делу, по игровым дням и часам.
@@ -134,7 +135,9 @@ function toRows(entries: JournalEntry[]): Row[] {
   return rows;
 }
 
-export default function CaseJournal({ entries, caseNumber = "9704" }: { entries: JournalEntry[]; caseNumber?: string }) {
+export default function CaseJournal({ entries, caseNumber: caseNumberProp }: { entries: JournalEntry[]; caseNumber?: string }) {
+  const caseCfg = useCase();
+  const caseNumber = caseNumberProp ?? caseCfg.number;
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
 
@@ -156,7 +159,7 @@ export default function CaseJournal({ entries, caseNumber = "9704" }: { entries:
   const groups: { day: string; rows: (Row & { n: number })[] }[] = [];
   let lastDay = "";
   shown.forEach((r) => {
-    const day = typeof r.gm === "number" ? dayLabel(gameDate(r.gm)) : lastDay || "Без даты";
+    const day = typeof r.gm === "number" ? dayLabel(gameDate(r.gm, caseCfg.start)) : lastDay || "Без даты";
     lastDay = day;
     if (!groups.length || groups[groups.length - 1].day !== day) groups.push({ day, rows: [] });
     groups[groups.length - 1].rows.push({ ...r, n: rows.indexOf(r) + 1 });
@@ -205,7 +208,7 @@ export default function CaseJournal({ entries, caseNumber = "9704" }: { entries:
                 const body = (
                   <>
                     <span className="journal-n">{r.n}.</span>
-                    <span className="journal-time">{typeof r.gm === "number" ? clockLabel(gameDate(r.gm)) : "—"}</span>
+                    <span className="journal-time">{typeof r.gm === "number" ? clockLabel(gameDate(r.gm, caseCfg.start)) : "—"}</span>
                     <span className={`journal-tag${r.accent ? ` is-${r.accent}` : ""}`}>{r.tag}</span>
                     <span className="journal-text">
                       <span className="journal-main">{tp(r.title)}</span>

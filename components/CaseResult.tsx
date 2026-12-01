@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { attemptsLabel, formatTerm, type CaseResult as Result } from "@/lib/caseResult";
 import { gameDate, MONTHS_GEN } from "@/lib/gameClock";
+import { useCase } from "@/components/CaseContext";
+import type { CaseConfig } from "@/lib/caseConfig";
 import { stamp } from "@/lib/sfx";
 
 /**
@@ -16,10 +18,10 @@ const W = 1080;
 const H = 1350;
 const C = { cloth: "#1f242b", paper: "#e6dcc3", ink: "#23201b", soft: "#6b624f", gold: "#c9a24a", red: "#a3242a" };
 
-const caseNumber = (t: string | null) => t?.match(/№\s*(\d+)/)?.[1] ?? "9704";
-const caseName = (t: string | null) => t?.match(/«([^»]+)»/)?.[1] ?? "Угоревший";
-function orderDate(min: number) {
-  const d = gameDate(min);
+const caseNumber = (t: string | null) => t?.match(/№\s*(\d+)/)?.[1] ?? "";
+const caseName = (t: string | null) => t?.match(/«([^»]+)»/)?.[1] ?? "";
+function orderDate(min: number, start?: Date) {
+  const d = gameDate(min, start);
   return `${d.getDate()} ${MONTHS_GEN[d.getMonth()]} ${d.getFullYear()} г.`;
 }
 /** Погон по ступени звания (1 лейтенант … 5 полковник), public/epaulettes. */
@@ -86,7 +88,7 @@ function stampCanvas(font: string): HTMLCanvasElement {
   return s;
 }
 
-async function drawCard(d: Data): Promise<HTMLCanvasElement> {
+async function drawCard(d: Data, cfg: CaseConfig): Promise<HTMLCanvasElement> {
   const c = document.createElement("canvas");
   c.width = W;
   c.height = H;
@@ -176,7 +178,7 @@ async function drawCard(d: Data): Promise<HTMLCanvasElement> {
   g.fillStyle = C.soft;
   g.font = `24px ${mono}`;
   g.textAlign = "right";
-  g.fillText(orderDate(d.stats.gameMinutes), 400, -88);
+  g.fillText(orderDate(d.stats.gameMinutes, cfg.start), 400, -88);
   g.textAlign = "left";
   g.fillStyle = C.ink;
   g.font = `26px ${mono}`;
@@ -206,6 +208,7 @@ function shareText(d: Data, url: string) {
 }
 
 export default function CaseResult({ sessionId }: { sessionId: string }) {
+  const caseCfg = useCase();
   const [data, setData] = useState<Data | null>(null);
   const [img, setImg] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -220,7 +223,7 @@ export default function CaseResult({ sessionId }: { sessionId: string }) {
         setData(d);
         // погон ложится на сукно, затем печать на приказ
         setTimeout(() => stamp(), 1500);
-        const c = await drawCard(d);
+        const c = await drawCard(d, caseCfg);
         c.toBlob((b) => {
           if (!alive || !b) return;
           blobRef.current = b;
@@ -291,15 +294,15 @@ export default function CaseResult({ sessionId }: { sessionId: string }) {
               <br />
               Республики Казахстан
               <br />
-              ГУВД г. Алматы
+              {caseCfg.agency}
             </p>
           </div>
 
           <h2 className="order-title">Приказ</h2>
           <div className="order-meta">
-            <span>{orderDate(s.gameMinutes)}</span>
+            <span>{orderDate(s.gameMinutes, caseCfg.start)}</span>
             <span>№ {caseNumber(data.caseTitle)}-лс</span>
-            <span>г. Алматы</span>
+            <span>г. {caseCfg.city}</span>
           </div>
           <p className="order-subject">О присвоении специального звания</p>
 
@@ -334,7 +337,7 @@ export default function CaseResult({ sessionId }: { sessionId: string }) {
 
           <div className="order-sign">
             <span className="order-sign-who">
-              Начальник ГУВД г. Алматы
+              Начальник {caseCfg.agency}
               <br />
               генерал-майор милиции
             </span>

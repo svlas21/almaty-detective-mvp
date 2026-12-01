@@ -6,6 +6,7 @@ import { SuspectAvatar } from "@/components/SuspectsList";
 import { img } from "@/lib/img";
 import { useEffect, useState } from "react";
 import { stamp, tick } from "@/lib/sfx";
+import { useCase } from "@/components/CaseContext";
 
 interface CollectedEvidenceItem {
   id: string;
@@ -48,10 +49,11 @@ function Steps({ current }: { current: number }) {
 }
 
 function Sheet({ step, children }: { step: number; children: React.ReactNode }) {
+  const caseCfg = useCase();
   return (
     <div className="accuse">
       <header className="accuse-head">
-        <div className="accuse-case">Дело № 9704 · ГУВД г. Алматы</div>
+        <div className="accuse-case">Дело № {caseCfg.number} · {caseCfg.agency}</div>
         <h2 className="accuse-title">Обвинительное заключение</h2>
         <Steps current={step} />
       </header>
@@ -105,6 +107,7 @@ interface AccusationScreenProps {
 }
 
 export default function AccusationScreen({ sessionId, collectedEvidence, people = [] }: AccusationScreenProps) {
+  const caseCfg = useCase();
   const personById = (id: string) => people.find((p) => p.id === id);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -300,7 +303,7 @@ export default function AccusationScreen({ sessionId, collectedEvidence, people 
     .map((p) => ({ character_id: p.id, label: p.name as string }));
   return (
     <Sheet step={0}>
-      <h3 className="accuse-q">1. Кто организовал похищение и убийство Игоря Сартакова?</h3>
+      <h3 className="accuse-q">1. {tp(caseCfg.organizerQuestion)}</h3>
       <p className="accuse-muted">
         {knownOptions.length === 0
           ? "Пока обвинять некого. Здесь появятся все, с кем вы познакомитесь по делу."

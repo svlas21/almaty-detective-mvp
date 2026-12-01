@@ -5,6 +5,7 @@ import VoiceButton from "@/components/VoiceButton";
 import { useEffect, useState } from "react";
 import { paper, startRing, stopRing } from "@/lib/sfx";
 import { gameDate, MONTHS_NOM, WEEKDAYS } from "@/lib/gameClock";
+import { useCase } from "@/components/CaseContext";
 
 export interface PendingCall {
   id: string;
@@ -172,6 +173,7 @@ function splitNote(text: string): { narration: string; lines: string[] } | null 
  * Записка рисуется листком перекидного календаря, почерк синим карандашом.
  */
 function SceneOverlay({ call, onAnswer, onClose, elapsedMinutes }: PhoneCallOverlayProps) {
+  const caseCfg = useCase();
   const [closing, setClosing] = useState(false);
   // Доля прозвучавшего текста 0..1 — для подсветки строк вслед за голосом; null — звука нет.
   const [spoken, setSpoken] = useState<number | null>(call.audioUrl ? 0 : null);
@@ -190,7 +192,7 @@ function SceneOverlay({ call, onAnswer, onClose, elapsedMinutes }: PhoneCallOver
   const note = isNote ? splitNote(call.dialogueText) : null;
 
   if (note) {
-    const day = gameDate(elapsedMinutes ?? 0);
+    const day = gameDate(elapsedMinutes ?? 0, caseCfg.start);
     return (
       <div className="phone-call-overlay">
         <div className="scene-window" role="dialog" aria-label={call.callerRole ?? call.callerName}>

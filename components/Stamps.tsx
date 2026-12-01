@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { useCase } from "@/components/CaseContext";
 
 /**
  * Печати и штампы на бланках дела (рисуются сами, SVG):
@@ -140,6 +141,7 @@ export function CornerStamp({ lines, seed = 5 }: { lines: string[]; seed?: numbe
 
 /** Красный штамп «Приобщено к делу» с номером листа. */
 export function AttachedStamp({ sheet }: { sheet?: number }) {
+  const caseCfg = useCase();
   const uid = useId().replace(/:/g, "");
   const ink = `ink${uid}`;
   return (
@@ -153,7 +155,7 @@ export function AttachedStamp({ sheet }: { sheet?: number }) {
           ПРИОБЩЕНО
         </text>
         <text x="100" y="45" textAnchor="middle" stroke="none" style={{ fontSize: 11.5, fontWeight: 700 }}>
-          К УГОЛОВНОМУ ДЕЛУ № 9704
+          К УГОЛОВНОМУ ДЕЛУ № {caseCfg.number}
         </text>
         <text x="100" y="63" textAnchor="middle" stroke="none" style={{ fontSize: 11.5, fontWeight: 700 }}>
           л.д. ______

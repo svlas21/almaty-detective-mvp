@@ -367,7 +367,7 @@ export async function GET(
     return {
       ...suspect,
       // после событий партии человек может быть в другом месте (lib/relocations.ts)
-      location_id: effectiveLocationId(suspect.id, suspect.location_id, viewedCalls, state.collected_evidence),
+      location_id: effectiveLocationId(suspect.id, suspect.location_id, viewedCalls, state.collected_evidence, caseId),
       fixed_questions: fixedQuestions,
       unlocked: true,
       mentioned: false,
@@ -438,6 +438,7 @@ export async function GET(
     );
 
   return NextResponse.json({
+    caseId,
     session,
     location,
     allLocations,

@@ -1,6 +1,7 @@
 import RichText, { tp } from "@/components/RichText";
 import Signature from "@/components/Signature";
 import { AttachedStamp, CORNERS, CornerStamp, RoundSeal, SEALS, stampsFor } from "@/components/Stamps";
+import { useCase } from "@/components/CaseContext";
 
 export type EvidenceKind = "thing" | "testimony" | "expertise" | "document";
 
@@ -59,6 +60,7 @@ type Signer = { id: string; name?: string | null };
 const INVESTIGATOR: Signer = { id: "investigator", name: null };
 
 export default function EvidenceForm({ kind, name, text, sheet, place, signer, criminalist }: Props) {
+  const caseCfg = useCase();
   const k: EvidenceKind = kind ?? "thing";
   const base = FORMS[k];
   // Название записи «Виктор: по четвергам…» → «Виктор» идёт в поле бланка
@@ -86,7 +88,7 @@ export default function EvidenceForm({ kind, name, text, sheet, place, signer, c
   return (
     <article className={`ev-form is-${k}`}>
       <header className="ev-form-top">
-        <span>ГУВД г. Алматы · дело № 9704</span>
+        <span>{caseCfg.agency} · дело № {caseCfg.number}</span>
         <span>
           л.д. <u>{sheet ?? "  "}</u>
         </span>

@@ -4,6 +4,7 @@ import { img } from "@/lib/img";
 import { byGender } from "@/lib/gender";
 import { tp } from "@/components/RichText";
 import { useState } from "react";
+import { useCase } from "@/components/CaseContext";
 
 export interface SuspectListItem {
   id: string;
@@ -107,13 +108,14 @@ export function SuspectAvatar({
 }
 
 export default function SuspectsList({ suspects, onSelect, currentLocationId, locationNames }: SuspectsListProps) {
+  const caseCfg = useCase();
   const [mentionPopup, setMentionPopup] = useState<SuspectListItem | null>(null);
   const cardCount = suspects.filter((s) => s.unlocked || s.mentioned).length;
 
   return (
     <div className="corkboard-wrap">
       <div className="corkboard-header">
-        <span>ДЕЛО №9704 · ПОДОЗРЕВАЕМЫЕ И СВИДЕТЕЛИ</span>
+        <span>ДЕЛО №{caseCfg.number} · ПОДОЗРЕВАЕМЫЕ И СВИДЕТЕЛИ</span>
         <span className="corkboard-count">В КАРТОТЕКЕ: {cardCount}</span>
       </div>
 

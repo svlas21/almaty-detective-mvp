@@ -5,6 +5,7 @@ import { img, panoUrl, preloadImage } from "@/lib/img";
 import RichText, { tp } from "@/components/RichText";
 import EvidencePhoto from "@/components/EvidencePhoto";
 import EvidenceForm from "@/components/EvidenceForm";
+import { CaseProvider, useCase } from "@/components/CaseContext";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import PanoramaViewer from "@/components/PanoramaViewer";
@@ -76,6 +77,7 @@ interface TopicItem {
 }
 
 interface StateResponse {
+  caseId?: string;
   session: { elapsed_minutes: number; status: string; intro_seen: boolean };
   location: {
     id: string;
@@ -446,6 +448,7 @@ export default function GameScreen() {
   const searchConcluded = !!state?.location?.search_note && (saidNo || checkedHere >= SEARCH_NOTE_AFTER);
 
   return (
+    <CaseProvider caseId={state.caseId}>
     <div className="game-shell">
       {state.pendingCall && !selectedSuspect && locationPhase !== "searching" && !navigating && (
         <PhoneCallOverlay
@@ -786,7 +789,7 @@ export default function GameScreen() {
         {tab === "evidence" && (
           <>
             <div className="evidence-folder-header">
-              <span className="evidence-folder-tab">Дело №9704 · Вещественные доказательства</span>
+              <CaseFolderTab />
               <span className="evidence-folder-count">
                 Приобщено: <strong>{state.collectedEvidence.length}</strong>
               </span>
@@ -853,5 +856,11 @@ export default function GameScreen() {
         )}
       </div>
     </div>
+    </CaseProvider>
   );
+}
+
+function CaseFolderTab() {
+  const c = useCase();
+  return <span className="evidence-folder-tab">Дело №{c.number} · Вещественные доказательства</span>;
 }

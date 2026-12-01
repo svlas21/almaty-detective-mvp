@@ -8,6 +8,7 @@
  *  - Выезды — 20: эталонный маршрут REF_TRIPS выездов; каждый лишний −2 (не меньше 0).
  *  - Улики — 10: доля собранных улик дела.
  */
+/** запасной эталон выездов; у дела свой — lib/caseConfig.ts → refTrips */
 export const REF_TRIPS = 12;
 
 type LogEntry = { type?: string; stage?: string; correct?: boolean };
@@ -42,7 +43,9 @@ export function computeResult(params: {
   gameMinutes: number;
   evidenceFound: number;
   evidenceTotal: number;
+  refTrips?: number;
 }): CaseResult {
+  const ref = params.refTrips ?? REF_TRIPS;
   const log = params.log ?? [];
   const accuse = log.filter((e) => e.type === "accuse");
   const organizerAttempts = Math.max(1, accuse.filter((e) => e.stage === "organizer").length);
@@ -51,7 +54,7 @@ export function computeResult(params: {
 
   const organizer = Math.max(10, 40 - 15 * (organizerAttempts - 1));
   const accomplices = Math.max(5, 30 - 10 * (accompliceAttempts - 1));
-  const travel = Math.max(0, 20 - 2 * Math.max(0, trips - REF_TRIPS));
+  const travel = Math.max(0, 20 - 2 * Math.max(0, trips - ref));
   const evidence = params.evidenceTotal > 0 ? Math.round((10 * params.evidenceFound) / params.evidenceTotal) : 0;
   const score = Math.min(100, organizer + accomplices + travel + evidence);
   const rank = RANKS.find((r) => score >= r.min) ?? RANKS[RANKS.length - 1];
@@ -69,7 +72,7 @@ export function computeResult(params: {
     stats: {
       gameMinutes: params.gameMinutes,
       trips,
-      refTrips: REF_TRIPS,
+      refTrips: ref,
       organizerAttempts,
       accompliceAttempts,
       evidenceFound: params.evidenceFound,

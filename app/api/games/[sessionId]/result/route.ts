@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { computeResult } from "@/lib/caseResult";
+import { getCaseConfig } from "@/lib/caseConfig";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,8 @@ export async function GET(_req: NextRequest, { params }: { params: { sessionId: 
     gameMinutes: session.elapsed_minutes ?? 0,
     evidenceFound: collected.filter((id) => relevantIds.has(id)).length,
     evidenceTotal: relevantIds.size,
+    refTrips: getCaseConfig(caseId).refTrips,
   });
 
-  return NextResponse.json({ ...result, caseTitle: caseRow?.title ?? null });
+  return NextResponse.json({ ...result, caseTitle: caseRow?.title ?? null, caseId });
 }
