@@ -34,6 +34,8 @@ export type TutorialConfig = {
   bodyEvidenceName: string;
   partnerName: string;
   noteEvidenceName: string;
+  /** эксперты дела: шаг про экспертизу засчитывается за любого */
+  expertIds: string[];
 };
 
 export type CaseConfig = {
@@ -105,6 +107,12 @@ export const CASES: Record<string, CaseConfig> = {
       bodyEvidenceName: "Тело Мельникова",
       partnerName: "Тулегенов",
       noteEvidenceName: "Записка и договор",
+      expertIds: [
+        "92bba918-8261-5ab8-97ca-417b037de87a",
+        "a5c28a7b-5eda-55e1-ab2b-f07bca3469a9",
+        "78f29632-80bb-5be2-bc99-6e3fdfcbe6d0",
+        "70fa2661-de56-5dc0-ad79-3040c843519a",
+      ],
     },
   },
 };

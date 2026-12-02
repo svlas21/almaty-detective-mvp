@@ -140,8 +140,8 @@ function panelHeight(text: string, w: number, withActions: boolean) {
 const MAP_BTN: Target = { selector: "button", match: "Карта Алматы" };
 /** открыта карточка этого человека */
 const personOpen = (name: string) => Array.from(document.querySelectorAll("h2")).some((h) => (h.textContent ?? "").includes(name));
-/** улика в карточке эксперта или подозреваемого */
-const card = (name: string): Target => ({ selector: ".dossier-evidence-tag", match: name });
+/** вкладки «Предъявить улику» / «Передать на экспертизу» в карточке человека */
+const EVIDENCE_TABS: Target = { selector: ".dossier-tabs" };
 
 /** кнопка «Да» на вопросе «Вы заметили какие-либо улики на месте?» */
 const ASK_YES: Target = { selector: ".evidence-ask-prompt .people-sheet-search-btn" };
@@ -209,27 +209,31 @@ const STEPS: Step[] = [
     done: (s, _t, seen) => s.tab === "evidence" || seen.has("tab:evidence"),
   },
   {
+    // сначала свидетель: он на месте, с ним можно говорить сразу
     target: (s, t) => {
-      if (s.suspectOpen) return personOpen(t.firstExpertName) ? card(t.bodyEvidenceName) : null;
-      if (s.tab === "expertise") return { selector: ".people-slip", match: t.firstExpertName };
-      return sidebar("Экспертиза");
-    },
-    quiet: (s) => s.tab === "evidence",
-    pill: () => "Кану: тело Мельникова",
-    text: () => "Вещи изучают эксперты. Откройте судмедэксперта Кана и покажите ему тело Мельникова.",
-    done: (s, t) => s.collectedIds.includes(t.firstExpertiseId),
-  },
-  {
-    target: (s, t) => {
-      if (s.suspectOpen) return personOpen(t.partnerName) ? card(t.noteEvidenceName) : null;
+      if (s.suspectOpen) return personOpen(t.partnerName) ? EVIDENCE_TABS : null;
       if (s.tab === "suspects") return { selector: ".polaroid", match: t.partnerName };
       return sidebar("Подозреваемые");
     },
-    quiet: (s) => s.tab === "expertise",
-    pill: () => "Тулегенову: записку",
+    quiet: (s) => s.tab === "evidence",
+    pill: () => "Поговорите со свидетелем",
+    text: (s, t) =>
+      s.suspectOpen && personOpen(t.partnerName)
+        ? "Свидетеля можно расспросить и предъявить ему любую улику из папки. Выберите вещь и посмотрите, что он о ней скажет."
+        : "В ателье ждёт компаньон убитого, Нуржан Тулегенов. Откройте «Подозреваемые»: со свидетелем можно поговорить и предъявить ему улику.",
+    done: (s, t) => s.presented.some((x) => x.startsWith(`${t.partnerId}:`)),
+  },
+  {
+    target: (s) => {
+      if (s.suspectOpen) return s.tab === "expertise" ? EVIDENCE_TABS : null;
+      if (s.tab === "expertise") return null;
+      return sidebar("Экспертиза");
+    },
+    quiet: (s) => s.tab === "suspects",
+    pill: () => "Эксперту: улику по его части",
     text: () =>
-      "Заключение Кана легло в папку, его тоже можно показывать. В ателье ждёт компаньон убитого, Нуржан Тулегенов. Поговорите с ним и покажите записку из ящика стойки.",
-    done: (s, t) => s.presented.includes(`${t.partnerId}:${t.noteEvidenceId}`),
+      "Вещи изучают эксперты, у каждого своя область. Откройте «Экспертизу», выберите эксперта и передайте ему улику по его части. Чужое он не возьмёт, а заключение ляжет в папку.",
+    done: (s, t) => s.presented.some((x) => t.expertIds.some((id) => x.startsWith(`${id}:`))),
   },
   {
     manual: true,
@@ -240,15 +244,15 @@ const STEPS: Step[] = [
   },
   {
     ready: (s, t) => s.unlockedLocationIds.includes(t.secondLocationId),
-    pill: (s, t) => (s.unlockedLocationIds.includes(t.secondLocationId) ? "Новое место на карте" : "Книжку Сеитовой, потом Абишеву"),
+    pill: (s, t) => (s.unlockedLocationIds.includes(t.secondLocationId) ? "Новое место на карте" : "Ищите зацепки у экспертов"),
     waiting: () =>
-      "Покажите квитанционную книжку Сеитовой, а то, что она прочтёт, отнесите Абишеву. Он найдёт, где искать клиента.",
+      "Новые места открываются, когда в деле появляется зацепка. Передавайте экспертам улики и их заключения, сверяйте с тем, что говорят люди.",
     target: (s, t) => {
       if (s.tab !== "map") return sidebar("Карта");
       if (s.mapView === "location") return MAP_BTN;
       return mapTarget(t.secondLocationName);
     },
-    text: () => "Справка Абишева открыла новое место. Поезжайте туда.",
+    text: () => "На карте появилось новое место. Поезжайте туда.",
     done: (s, t) => s.locationId === t.secondLocationId,
   },
   {
@@ -344,10 +348,23 @@ export default function TutorialOverlay({ sessionId, snapshot }: { sessionId: st
     const id = window.setInterval(upd, 400);
     window.addEventListener("resize", upd);
     window.addEventListener("scroll", upd, true);
+    // боковое меню выезжает при наведении: перерисовываемся сразу и после анимации
+    let late = 0;
+    const onHover = () => {
+      upd();
+      window.clearTimeout(late);
+      late = window.setTimeout(upd, 260);
+    };
+    const rail = document.querySelector(".sidebar-rail") ?? document.querySelector("nav.sidebar");
+    rail?.addEventListener("mouseenter", onHover);
+    rail?.addEventListener("mouseleave", onHover);
     return () => {
       window.clearInterval(id);
+      window.clearTimeout(late);
       window.removeEventListener("resize", upd);
       window.removeEventListener("scroll", upd, true);
+      rail?.removeEventListener("mouseenter", onHover);
+      rail?.removeEventListener("mouseleave", onHover);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p?.step, JSON.stringify(target)]);
@@ -374,6 +391,10 @@ export default function TutorialOverlay({ sessionId, snapshot }: { sessionId: st
   const hide = () => save({ ...p, hid: hideKey });
 
   const centered = step.center && isReady;
+  // меню слева раскрыто (игрок навёл мышь): подсказка к элементу вне меню прячется, чтобы не лечь поверх меню
+  const menuOpen = !!document.querySelector(".sidebar-rail:hover, nav.sidebar:hover");
+  const targetInMenu = !!findTarget(target)?.closest("nav.sidebar");
+  if (!centered && menuOpen && !targetInMenu) return null;
   // игрок нажал «Далее»: до следующего шага подсказки нет
   if (!centered && !step.manual && p.hid === hideKey) return null;
   const highlight = isReady && rect && !centered;
@@ -391,14 +412,11 @@ export default function TutorialOverlay({ sessionId, snapshot }: { sessionId: st
 
   if (docked && !expanded) {
     const label = step.pill?.(snapshot, tcfg) ?? "Подсказка";
-    const pw = Math.min(vw - 24, 120 + label.length * 8);
-    const holeBox = highlight && rect ? { l: rect.left - 16, t: rect.top - 16, r: rect.right + 16, b: rect.bottom + 16 } : null;
-    const spot = freeSpot([{ w: pw, h: 40 }], { x: vw, y: vh }, holeBox, obst);
     return (
       <div className="tut-root" aria-live="polite">
         <style>{CSS}</style>
         {highlight && rect && <Hole rect={rect} round={round} />}
-        <button key={p.step} className="tut-pill" style={{ left: spot.l, top: spot.t }} onClick={() => setOpenStep(p.step)} title="Показать подсказку">
+        <button key={p.step} className="tut-pill" onClick={() => setOpenStep(p.step)} title="Показать подсказку">
           <span className="tut-count">Шаг {n}/{total}</span>
           <span>{label}</span>
         </button>
@@ -550,7 +568,7 @@ const CSS = `
 .tut-x:hover { color: #ece6d8; }
 body.tut-pad { padding-bottom: 96px; }
 .tut-pill {
-  position: fixed; pointer-events: auto; white-space: nowrap;
+  position: fixed; right: 20px; bottom: 20px; pointer-events: auto; white-space: nowrap;
   display: flex; align-items: center; gap: 10px;
   background: #1b1f27; color: #ece6d8; border: 1px solid rgba(214, 120, 60, 0.7);
   border-radius: 999px; padding: 9px 16px; font-size: 14px; cursor: pointer;
