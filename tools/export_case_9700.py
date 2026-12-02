@@ -62,7 +62,7 @@ def loc(id_, name, desc, image, preview, x, y, searchable, unlock, yaw=None, pit
 loc(L_GUVD, "ГУВД города Алматы", "Суббота. Жарко уже с утра, в коридорах пусто, эксперты сидят по кабинетам.", None, None, 68.7, 47.5, False, None, from_guvd=True)
 loc(L_ATELIER, "Фотоателье «Кадр» на Гоголя",
     "Угол Гоголя и Фурманова, первый этаж жилого дома. На двери ателье висит табличка «Закрыто».",
-    IMG + "atelier-pano.jpg", IMG + "atelier-preview.jpg", 66.0, 38.5, True, [EV["report"]], yaw=25, pitch=-18)
+    IMG + "atelier-pano.jpg", IMG + "atelier-preview.jpg", 61.7, 43.5, True, [EV["report"]], yaw=25, pitch=-18)
 loc(L_GARAGE, "Гараж №47 в ГСК на Ташкентской",
     "Гаражный кооператив на Ташкентской. Железные гаражи стоят в ряд, между ними сухая трава, и только сорок седьмой открыт.",
     IMG + "garage.jpg", IMG + "garage.jpg", 60.8, 60.9, False, [EV["A1"]])
