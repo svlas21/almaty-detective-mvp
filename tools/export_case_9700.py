@@ -50,19 +50,19 @@ w(f"insert into cases (id, title, price, intro_text, is_published, map_image_url
   f"(select c.map_image_url from cases c where c.map_image_url is not null and c.id <> {q(CASE)} limit 1));")
 
 # 2. Локации
-def loc(id_, name, desc, image, preview, x, y, searchable, unlock, yaw=None, pitch=None, haov=None, note=None, from_guvd=False):
+def loc(id_, name, desc, image, preview, x, y, searchable, unlock, yaw=None, pitch=None, haov=None, note=None, from_guvd=False, min_pitch=None):
     if from_guvd:
         image = f"(select image_url from locations where name = 'ГУВД города Алматы' and case_id <> {q(CASE)} and image_url is not null limit 1)"
         preview = f"(select preview_image_url from locations where name = 'ГУВД города Алматы' and case_id <> {q(CASE)} and preview_image_url is not null limit 1)"
     else:
         image, preview = q(image), q(preview)
     w("insert into locations (id, case_id, name, image_url, preview_image_url, short_description, map_pos_x, map_pos_y, is_searchable, unlock_evidence_ids, pano_haov, search_note, pano_yaw, pano_pitch, pano_min_pitch) values "
-      f"({q(id_)}, {q(CASE)}, {q(name)}, {image}, {preview}, {q(desc)}, {x}, {y}, {'true' if searchable else 'false'}, {arr(unlock)}, {haov or 'null'}, {q(note)}, {yaw if yaw is not None else 'null'}, {pitch if pitch is not None else 'null'}, null);")
+      f"({q(id_)}, {q(CASE)}, {q(name)}, {image}, {preview}, {q(desc)}, {x}, {y}, {'true' if searchable else 'false'}, {arr(unlock)}, {haov or 'null'}, {q(note)}, {yaw if yaw is not None else 'null'}, {pitch if pitch is not None else 'null'}, {min_pitch if min_pitch is not None else 'null'});")
 
 loc(L_GUVD, "ГУВД города Алматы", "Суббота. Жарко уже с утра, в коридорах пусто, эксперты сидят по кабинетам.", None, None, 68.7, 47.5, False, None, from_guvd=True)
 loc(L_ATELIER, "Фотоателье «Кадр» на Гоголя",
     "Угол Гоголя и Фурманова, первый этаж жилого дома. На двери ателье висит табличка «Закрыто».",
-    IMG + "atelier-pano.jpg", IMG + "atelier-preview.jpg", 61.7, 43.5, True, [EV["report"]], yaw=25, pitch=-18)
+    IMG + "atelier-pano.jpg", IMG + "atelier-preview.jpg", 61.7, 43.5, True, [EV["report"]], yaw=25, pitch=-18, min_pitch=-90)  # полная сфера: улики на полу ниже −45°
 loc(L_GARAGE, "Гараж №47 в ГСК на Ташкентской",
     "Гаражный кооператив на Ташкентской. Железные гаражи стоят в ряд, между ними сухая трава, и только сорок седьмой открыт.",
     IMG + "garage.jpg", IMG + "garage.jpg", 60.8, 60.9, False, [EV["A1"]])
