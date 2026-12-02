@@ -15,6 +15,22 @@ export type Relocation = {
   afterEvidenceId?: string;
 };
 
+/** Обучение «Шаг N/12» (components/TutorialOverlay.tsx): ID из сида учебного дела. */
+export type TutorialConfig = {
+  /** место преступления, куда игрок едет первым */
+  sceneLocationId: string;
+  /** улики, которые надо найти на осмотре */
+  sceneEvidenceIds: string[];
+  /** первое заключение эксперта (тело → судмедэксперт) */
+  firstExpertiseId: string;
+  /** кого допросить и что ему показать */
+  partnerId: string;
+  noteEvidenceId: string;
+  /** второе место и его подпись на карте (title метки) */
+  secondLocationId: string;
+  secondLocationName: string;
+};
+
 export type CaseConfig = {
   /** номер дела на бланках, штампах, журнале: «9704» */
   number: string;
@@ -34,6 +50,8 @@ export type CaseConfig = {
   relocations: Relocation[];
   /** видео «Как всё было» после финала: id ролика YouTube (необязательно) */
   revealVideo?: string;
+  /** включает обучающие подсказки поверх игры */
+  tutorial?: TutorialConfig;
 };
 
 const ALMATY_GUVD = "006a31f4-baeb-5b53-9a87-6a397ba18362";
@@ -66,6 +84,18 @@ export const CASES: Record<string, CaseConfig> = {
     organizerQuestion: "Кто убил фотографа Олега Мельникова?",
     refTrips: 3,
     relocations: [],
+    tutorial: {
+      sceneLocationId: "1b6b4034-57a9-5f15-9ec3-a9266323d7c1",
+      sceneEvidenceIds: [
+        "62b75256-cd75-5909-ad5b-9c6ee0f85079", "8f809d4d-5b7b-53c1-a5ec-e39142fb55cc", "4d866678-d241-5c88-bd53-cac3000e711f",
+        "d50f68c9-99ad-5575-8f6b-80c430adfc3a", "964cee6e-98ad-5ad3-865f-816d42cfefc3", "19abe8ca-546d-5b86-9208-1d290d3bc484",
+      ],
+      firstExpertiseId: "b317e6b0-499a-5b02-a929-f2c9901ce364",
+      partnerId: "feb32254-81de-54fa-8b90-a61605cf8136",
+      noteEvidenceId: "19abe8ca-546d-5b86-9208-1d290d3bc484",
+      secondLocationId: "5c630b0e-9070-5a59-9f56-8841328f3d26",
+      secondLocationName: "Гараж №47",
+    },
   },
 };
 

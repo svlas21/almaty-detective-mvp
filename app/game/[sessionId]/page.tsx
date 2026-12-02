@@ -25,6 +25,7 @@ import TypedText from "@/components/TypedText";
 import SearchVerdict from "@/components/SearchVerdict";
 import { paper, stamp } from "@/lib/sfx";
 import HelpGuide from "@/components/HelpGuide";
+import TutorialOverlay from "@/components/TutorialOverlay";
 import { getEvidenceIcon } from "@/lib/evidenceIcons";
 
 const PLACEHOLDER_PANORAMA = "https://pannellum.org/images/alma.jpg";
@@ -460,6 +461,23 @@ export default function GameScreen() {
       )}
 
       <Sidebar active={tab} onChange={setTab} />
+
+      {!state.pendingCall && (
+        <TutorialOverlay
+          sessionId={sessionId}
+          snapshot={{
+            tab,
+            mapView,
+            locationPhase,
+            locationId: state.location?.id ?? null,
+            suspectOpen: !!selectedSuspect,
+            collectedIds: state.collectedEvidence.map((e) => e.id),
+            presented: [...(state.viewedReactions ?? []), ...presentedLocal],
+            unlockedLocationIds: state.allLocations.filter((l) => l.unlocked).map((l) => l.id),
+            finished: state.session.status === "finished",
+          }}
+        />
+      )}
 
       <div className="game-main">
         <div className="timer-badge">
