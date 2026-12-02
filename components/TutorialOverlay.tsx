@@ -317,10 +317,10 @@ export default function TutorialOverlay({ sessionId, snapshot }: { sessionId: st
 
 const CSS = `
 .tut-root { position: fixed; inset: 0; z-index: 1000; pointer-events: none; }
-.tut-dim { position: fixed; inset: 0; background: rgba(8, 10, 14, 0.62); }
+.tut-dim { position: fixed; inset: 0; background: rgba(4, 5, 8, 0.84); }
 .tut-hole {
   position: fixed; border-radius: 10px;
-  box-shadow: 0 0 0 9999px rgba(8, 10, 14, 0.62);
+  box-shadow: 0 0 0 9999px rgba(4, 5, 8, 0.84);
   outline: 2px solid rgba(214, 120, 60, 0.95);
   transition: left .2s ease, top .2s ease, width .2s ease, height .2s ease;
 }
