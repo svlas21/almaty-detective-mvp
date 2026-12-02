@@ -63,6 +63,8 @@ function findTarget(t: Target | null | undefined): HTMLElement | null {
   return r.width > 0 && r.height > 0 ? el : null;
 }
 
+/** кнопка «Да» на вопросе «Вы заметили какие-либо улики на месте?» */
+const ASK_YES: Target = { selector: ".evidence-ask-prompt .people-sheet-search-btn" };
 /** кнопка «Выехать на место» в карточке места на карте */
 const POPUP: Target = { selector: "button", match: "Выехать на место" };
 /** на карте: кнопка в карточке, если она открыта, иначе метка места */
@@ -105,11 +107,13 @@ const STEPS: Step[] = [
     done: (s) => s.locationPhase === "timeout",
   },
   {
-    target: () => ({ selector: ".evidence-timeout-card" }),
-    noDim: () => true,
+    target: () => (findTarget(ASK_YES) ? ASK_YES : { selector: ".evidence-cloud" }),
+    noDim: () => !findTarget(ASK_YES),
     text: (s, t) => {
+      if (findTarget(ASK_YES))
+        return "Время вышло. Нажмите «Да»: откроется список того, что могло лежать на месте.";
       const n = t.sceneEvidenceIds.filter((id) => s.collectedIds.includes(id)).length;
-      return `Время вышло. Отметьте в списке то, что видели, и улики уйдут в папку дела. Если что-то пропустили, нажмите «Осмотреть снова». Найдено: ${n} из ${t.sceneEvidenceIds.length}.`;
+      return `Отметьте в списке то, что видели, и улики уйдут в папку дела. Если что-то пропустили, нажмите «Осмотреть снова». Найдено: ${n} из ${t.sceneEvidenceIds.length}.`;
     },
     done: (s, t) => t.sceneEvidenceIds.every((id) => s.collectedIds.includes(id)),
   },
