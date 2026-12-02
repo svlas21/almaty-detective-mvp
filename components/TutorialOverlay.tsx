@@ -268,11 +268,11 @@ const STEPS: Step[] = [
   },
 ];
 
-function Hole({ rect, round }: { rect: DOMRect; round: boolean }) {
+function Hole({ rect, round, dim }: { rect: DOMRect; round: boolean; dim?: boolean }) {
   const pad = round ? 12 : 6;
   return (
     <div
-      className={`tut-hole${round ? " is-round" : ""}`}
+      className={`tut-hole${round ? " is-round" : ""}${dim ? " is-dim" : ""}`}
       style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }}
     />
   );
@@ -435,7 +435,7 @@ export default function TutorialOverlay({ sessionId, snapshot }: { sessionId: st
     <div className="tut-root" aria-live="polite">
       <style>{CSS}</style>
       {dim && !highlight && <div className="tut-dim" />}
-      {highlight && rect && <Hole rect={rect} round={round} />}
+      {highlight && rect && <Hole rect={rect} round={round} dim={!quiet} />}
       {arrow && (
         <svg className="tut-link" width={vw} height={vh} aria-hidden>
           <line x1={arrow.x1} y1={arrow.y1} x2={arrow.x2} y2={arrow.y2} />
@@ -506,6 +506,7 @@ const CSS = `
   outline: 2px solid rgba(214, 120, 60, 0.95);
   transition: left .2s ease, top .2s ease, width .2s ease, height .2s ease;
 }
+.tut-hole.is-dim { box-shadow: 0 0 0 9999px rgba(4, 5, 8, 0.42); }
 .tut-hole.is-round { border-radius: 50%; outline: 3px solid rgba(214, 120, 60, 1); }
 .tut-hole.is-round::after {
   content: ""; position: absolute; inset: -6px; border-radius: 50%;
