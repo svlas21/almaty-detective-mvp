@@ -9,9 +9,15 @@
 const OBJECT = "/storage/v1/object/public/";
 const RENDER = "/storage/v1/render/image/public/";
 
+// Преобразование картинок (render/image) в проекте Supabase выключено: на новые размеры
+// оно отвечает 403 «FeatureNotEnabled», работали только старые копии из CDN-кэша.
+// Поэтому по умолчанию отдаём оригинал. Включить снова: NEXT_PUBLIC_IMG_TRANSFORM=on
+// (после того как Image Transformations включены в настройках Supabase).
+const TRANSFORM = process.env.NEXT_PUBLIC_IMG_TRANSFORM === "on";
+
 export function img(url: string | null | undefined, opts: { w?: number; q?: number } = {}): string {
   if (!url) return "";
-  if (!url.includes(OBJECT)) return url;
+  if (!TRANSFORM || !url.includes(OBJECT)) return url;
   const params = new URLSearchParams();
   if (opts.w) params.set("width", String(Math.min(3000, Math.round(opts.w))));
   params.set("quality", String(opts.q ?? 75));
