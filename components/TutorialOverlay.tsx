@@ -255,7 +255,7 @@ export default function TutorialOverlay({ sessionId, snapshot }: { sessionId: st
   let panelStyle: React.CSSProperties;
   const W = 340;
   if (centered) {
-    panelStyle = { left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: 420 };
+    panelStyle = { left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: 560 };
   } else if (highlight && rect) {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
@@ -293,7 +293,7 @@ export default function TutorialOverlay({ sessionId, snapshot }: { sessionId: st
           }
         />
       )}
-      <div className="tut-panel" style={panelStyle} role="dialog" aria-label={`Обучение, шаг ${n} из ${total}`}>
+      <div className={`tut-panel${centered ? " is-center" : ""}`} style={panelStyle} role="dialog" aria-label={`Обучение, шаг ${n} из ${total}`}>
         {highlight && placement !== "none" && (
           <span
             className={`tut-arrow is-${placement}`}
@@ -342,7 +342,10 @@ export default function TutorialOverlay({ sessionId, snapshot }: { sessionId: st
 
 const CSS = `
 .tut-root { position: fixed; inset: 0; z-index: 1000; pointer-events: none; }
-.tut-dim { position: fixed; inset: 0; background: rgba(4, 5, 8, 0.84); }
+.tut-dim {
+  position: fixed; inset: 0; background: rgba(4, 5, 8, 0.86);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
 .tut-hole {
   position: fixed; border-radius: 10px;
   box-shadow: 0 0 0 9999px rgba(4, 5, 8, 0.84);
@@ -387,6 +390,10 @@ const CSS = `
 .tut-x { background: none; border: 0; color: #9a948a; font-size: 20px; line-height: 1; cursor: pointer; padding: 0 2px; }
 .tut-x:hover { color: #ece6d8; }
 .tut-text { margin: 0; }
+.tut-panel.is-center { padding: 24px 28px 22px; font-size: 19px; line-height: 1.5; border-width: 2px; box-shadow: 0 24px 64px rgba(0,0,0,0.6); }
+.tut-panel.is-center .tut-count { font-size: 14px; }
+.tut-panel.is-center .tut-actions { margin-top: 20px; gap: 12px; }
+.tut-panel.is-center .tut-btn { font-size: 16px; padding: 10px 20px; }
 .tut-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
 .tut-btn {
   background: #b5451b; color: #fff; border: 0; border-radius: 6px; padding: 7px 14px;
