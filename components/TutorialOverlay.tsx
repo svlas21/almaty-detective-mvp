@@ -136,9 +136,6 @@ function panelHeight(text: string, w: number, withActions: boolean) {
   return 30 + 26 + lines * 22 + (withActions ? 46 : 0);
 }
 
-/** точка на границе прямоугольника, ближайшая к p */
-const clampTo = (b: Box, x: number, y: number) => ({ x: Math.min(b.r, Math.max(b.l, x)), y: Math.min(b.b, Math.max(b.t, y)) });
-
 /** кнопка «Карта Алматы»: в ГУВД и на месте осмотра у неё разные классы */
 const MAP_BTN: Target = { selector: "button", match: "Карта Алматы" };
 /** открыта карточка этого человека */
@@ -411,23 +408,31 @@ export default function TutorialOverlay({ sessionId, snapshot }: { sessionId: st
 
   // плашка там, где под ней нет текста, кнопок и картинок, поближе к цели
   let panelStyle: React.CSSProperties;
-  let arrow: { x1: number; y1: number; x2: number; y2: number } | null = null;
+  // треугольник на краю плашки, смотрит на подсвеченный элемент
+  let arrow: { side: "top" | "bottom" | "left" | "right"; at: number } | null = null;
   const withActions = true; // у каждой плашки есть кнопка «Далее»
   if (centered) {
     panelStyle = { left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: 560 };
   } else {
     const sizes = [340, 460, 600].filter((w) => w <= vw - 24).map((w) => ({ w, h: panelHeight(text, w, withActions) }));
-    const pad = round ? 16 : 10;
+    const pad = 30; // место под треугольник между плашкой и элементом
     const avoid = highlight && rect ? { l: rect.left - pad, t: rect.top - pad, r: rect.right + pad, b: rect.bottom + pad } : null;
     const prefer = highlight && rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : { x: vw, y: vh };
     const spot = sizes.length ? freeSpot(sizes, prefer, avoid, obst) : { l: 12, t: 12, w: vw - 24, h: 0 };
     panelStyle = { left: spot.l, top: spot.t, width: spot.w };
-    if (avoid) {
-      // стрелка от плашки к подсвеченному элементу
+    if (avoid && highlight && rect) {
       const box = { l: spot.l, t: spot.t, r: spot.l + spot.w, b: spot.t + spot.h };
-      const from = clampTo(box, prefer.x, prefer.y);
-      const to = clampTo(avoid, from.x, from.y);
-      if (Math.hypot(to.x - from.x, to.y - from.y) > 16) arrow = { x1: from.x, y1: from.y, x2: to.x, y2: to.y };
+      // с какой стороны плашки лежит элемент
+      const gaps = {
+        top: box.t - rect.bottom,
+        bottom: rect.top - box.b,
+        left: box.l - rect.right,
+        right: rect.left - box.r,
+      };
+      const side = (Object.keys(gaps) as (keyof typeof gaps)[]).reduce((m, k) => (gaps[k] > gaps[m] ? k : m), "top");
+      const along = side === "top" || side === "bottom" ? prefer.x - box.l : prefer.y - box.t;
+      const len = side === "top" || side === "bottom" ? spot.w : spot.h;
+      arrow = { side, at: Math.max(18, Math.min(len - 18, along)) };
     }
   }
 
@@ -436,19 +441,14 @@ export default function TutorialOverlay({ sessionId, snapshot }: { sessionId: st
       <style>{CSS}</style>
       {dim && !highlight && <div className="tut-dim" />}
       {highlight && rect && <Hole rect={rect} round={round} dim={!quiet} />}
-      {arrow && (
-        <svg className="tut-link" width={vw} height={vh} aria-hidden>
-          <line x1={arrow.x1} y1={arrow.y1} x2={arrow.x2} y2={arrow.y2} />
-          {(() => {
-            const a = Math.atan2(arrow.y2 - arrow.y1, arrow.x2 - arrow.x1);
-            const k = 13;
-            const p1 = `${arrow.x2 - k * Math.cos(a - 0.5)},${arrow.y2 - k * Math.sin(a - 0.5)}`;
-            const p2 = `${arrow.x2 - k * Math.cos(a + 0.5)},${arrow.y2 - k * Math.sin(a + 0.5)}`;
-            return <polyline points={`${p1} ${arrow.x2},${arrow.y2} ${p2}`} />;
-          })()}
-        </svg>
-      )}
       <div className={`tut-panel${centered ? " is-center" : ""}`} style={panelStyle} role="dialog" aria-label={`Обучение, шаг ${n} из ${total}`}>
+        {arrow && (
+          <span
+            className={`tut-arrow is-${arrow.side}`}
+            style={arrow.side === "top" || arrow.side === "bottom" ? { left: arrow.at } : { top: arrow.at }}
+            aria-hidden
+          />
+        )}
         <div className="tut-head">
           <span className="tut-count">
             Шаг {n}/{total}
@@ -516,11 +516,21 @@ const CSS = `
   .tut-hole.is-round::after { animation: tut-ring 1.2s ease-out infinite; }
 }
 @keyframes tut-ring { 0% { transform: scale(0.9); opacity: 1; } 100% { transform: scale(2.2); opacity: 0; } }
-.tut-link { position: fixed; left: 0; top: 0; pointer-events: none; overflow: visible; }
-.tut-link line, .tut-link polyline {
-  fill: none; stroke: rgba(214, 120, 60, 0.95); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
-  filter: drop-shadow(0 1px 2px rgba(0,0,0,.6));
+.tut-arrow { position: absolute; width: 0; height: 0; border: 11px solid transparent; }
+.tut-arrow.is-top { top: -22px; margin-left: -11px; border-bottom-color: rgba(214, 120, 60, 0.95); }
+.tut-arrow.is-bottom { bottom: -22px; margin-left: -11px; border-top-color: rgba(214, 120, 60, 0.95); }
+.tut-arrow.is-left { left: -22px; margin-top: -11px; border-right-color: rgba(214, 120, 60, 0.95); }
+.tut-arrow.is-right { right: -22px; margin-top: -11px; border-left-color: rgba(214, 120, 60, 0.95); }
+@media (prefers-reduced-motion: no-preference) {
+  .tut-arrow.is-top { animation: tut-up 1s ease-in-out infinite; }
+  .tut-arrow.is-bottom { animation: tut-down 1s ease-in-out infinite; }
+  .tut-arrow.is-left { animation: tut-left 1s ease-in-out infinite; }
+  .tut-arrow.is-right { animation: tut-right 1s ease-in-out infinite; }
 }
+@keyframes tut-up { 50% { transform: translateY(-4px); } }
+@keyframes tut-down { 50% { transform: translateY(4px); } }
+@keyframes tut-left { 50% { transform: translateX(-5px); } }
+@keyframes tut-right { 50% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: no-preference) {
   .tut-hole { animation: tut-pulse 1.6s ease-in-out infinite; }
 }
