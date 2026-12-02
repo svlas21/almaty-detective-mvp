@@ -42,7 +42,7 @@ type Step = {
   /** окно по центру */
   center?: boolean;
   /** не затемнять экран (во время осмотра панорамы) */
-  noDim?: boolean;
+  noDim?: (s: TutorialSnapshot) => boolean;
   /** показать шаг только когда условие верно; иначе — fallback-подсказка */
   ready?: (s: TutorialSnapshot, t: TutorialConfig) => boolean;
   waiting?: (s: TutorialSnapshot, t: TutorialConfig) => string;
@@ -63,6 +63,11 @@ function findTarget(t: Target | null | undefined): HTMLElement | null {
   return r.width > 0 && r.height > 0 ? el : null;
 }
 
+/** кнопка «Выехать на место» в карточке места на карте */
+const POPUP: Target = { selector: "button", match: "Выехать на место" };
+/** на карте: кнопка в карточке, если она открыта, иначе метка места */
+const mapTarget = (name: string): Target => (findTarget(POPUP) ? POPUP : { selector: "button[title]", match: name });
+
 const STEPS: Step[] = [
   {
     center: true,
@@ -77,20 +82,22 @@ const STEPS: Step[] = [
       "Это игровые часы. Каждый выезд, осмотр и вопрос сдвигают их вперёд. Звание в конце зависит и от числа поездок, так что лишний раз лучше не ездить.",
   },
   {
-    target: (s) => {
+    target: (s, t) => {
       if (s.tab !== "map") return sidebar("Карта");
       if (s.mapView === "location") return { selector: ".people-sheet-map-btn" };
-      return { selector: "button", match: "Выехать на место" };
+      return mapTarget(t.sceneLocationName);
     },
     text: (s) =>
       s.tab === "map" && s.mapView === "map"
-        ? "Красная точка на карте означает место, куда можно поехать. Нажмите на ателье, потом «Выехать на место»."
+        ? findTarget(POPUP)
+          ? "Это карточка места. Нажмите «Выехать на место», и вы окажетесь в ателье."
+          : "Красная точка на карте означает место, куда можно поехать. Нажмите на мигающую точку, это фотоателье."
         : "Мельникова нашли в фотоателье «Кадр» на Гоголя. Кнопка «Карта Алматы» открывает карту города. На ней отмечены места, куда можно поехать, и там вы выберете, куда отправиться.",
     done: (s, t) => s.mapView === "location" && s.locationId === t.sceneLocationId,
   },
   {
     target: (s) => (s.locationPhase === "searching" ? { selector: ".pnlm-container" } : { selector: ".people-sheet-search-btn" }),
-    noDim: true,
+    noDim: (s) => s.locationPhase === "searching",
     text: (s) =>
       s.locationPhase === "searching"
         ? "Крутите панораму мышью и не забывайте смотреть на пол. Запоминайте всё, что лежит не на своём месте."
@@ -99,7 +106,7 @@ const STEPS: Step[] = [
   },
   {
     target: () => ({ selector: ".evidence-timeout-card" }),
-    noDim: true,
+    noDim: () => true,
     text: (s, t) => {
       const n = t.sceneEvidenceIds.filter((id) => s.collectedIds.includes(id)).length;
       return `Время вышло. Отметьте в списке то, что видели, и улики уйдут в папку дела. Если что-то пропустили, нажмите «Осмотреть снова». Найдено: ${n} из ${t.sceneEvidenceIds.length}.`;
@@ -135,8 +142,7 @@ const STEPS: Step[] = [
       if (s.suspectOpen) return null;
       if (s.tab !== "map") return sidebar("Карта");
       if (s.mapView === "location") return { selector: ".people-sheet-map-btn" };
-      const popup = { selector: "button", match: "Выехать на место" };
-      return findTarget(popup) ? popup : { selector: "button[title]", match: t.secondLocationName };
+      return mapTarget(t.secondLocationName);
     },
     text: () => "Справка Абишева открыла новое место. Поезжайте туда.",
     done: (s, t) => s.locationId === t.secondLocationId,
@@ -239,7 +245,11 @@ export default function TutorialOverlay({ sessionId, snapshot }: { sessionId: st
 
   const centered = step.center && isReady;
   const highlight = isReady && rect && !centered;
-  const dim = centered || (highlight && !step.noDim);
+  const noDim = !!step.noDim?.(snapshot);
+  const dim = centered || (highlight && !noDim);
+  const round = !!rect && rect.width <= 40 && rect.height <= 40;
+  let placement: "right" | "below" | "above" | "none" = "none";
+  let arrowAt = 0;
 
   // плашка рядом с элементом: справа от бокового меню, иначе под или над элементом
   let panelStyle: React.CSSProperties;
@@ -249,17 +259,21 @@ export default function TutorialOverlay({ sessionId, snapshot }: { sessionId: st
   } else if (highlight && rect) {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
     if (rect.right < 120) {
-      panelStyle = { left: rect.right + 18, top: Math.max(12, Math.min(vh - 220, rect.top - 10)), width: W };
+      const top = Math.max(12, Math.min(vh - 220, cy - 40));
+      panelStyle = { left: rect.right + 22, top, width: W };
+      placement = "right";
+      arrowAt = cy - top;
     } else if (rect.height > vh * 0.5) {
-      panelStyle = { left: Math.max(12, Math.min(vw - W - 12, rect.left + rect.width / 2 - W / 2)), bottom: 20, width: W };
+      panelStyle = { left: Math.max(12, Math.min(vw - W - 12, cx - W / 2)), bottom: 20, width: W };
     } else {
-      const below = rect.bottom + 14 + 200 < vh;
-      panelStyle = {
-        left: Math.max(12, Math.min(vw - W - 12, rect.left + rect.width / 2 - W / 2)),
-        ...(below ? { top: rect.bottom + 14 } : { bottom: vh - rect.top + 14 }),
-        width: W,
-      };
+      const below = rect.bottom + 22 + 200 < vh;
+      const left = Math.max(12, Math.min(vw - W - 12, cx - W / 2));
+      panelStyle = { left, ...(below ? { top: rect.bottom + 22 } : { bottom: vh - rect.top + 22 }), width: W };
+      placement = below ? "below" : "above";
+      arrowAt = Math.max(18, Math.min(W - 18, cx - left));
     }
   } else {
     panelStyle = { left: "50%", bottom: 20, transform: "translateX(-50%)", width: 420 };
@@ -271,11 +285,22 @@ export default function TutorialOverlay({ sessionId, snapshot }: { sessionId: st
       {dim && !highlight && <div className="tut-dim" />}
       {highlight && rect && (
         <div
-          className={`tut-hole${step.noDim ? " is-nodim" : ""}`}
-          style={{ left: rect.left - 6, top: rect.top - 6, width: rect.width + 12, height: rect.height + 12 }}
+          className={`tut-hole${noDim ? " is-nodim" : ""}${round ? " is-round" : ""}`}
+          style={
+            round
+              ? { left: rect.left - 12, top: rect.top - 12, width: rect.width + 24, height: rect.height + 24 }
+              : { left: rect.left - 6, top: rect.top - 6, width: rect.width + 12, height: rect.height + 12 }
+          }
         />
       )}
       <div className="tut-panel" style={panelStyle} role="dialog" aria-label={`Обучение, шаг ${n} из ${total}`}>
+        {highlight && placement !== "none" && (
+          <span
+            className={`tut-arrow is-${placement}`}
+            style={placement === "right" ? { top: arrowAt } : { left: arrowAt }}
+            aria-hidden
+          />
+        )}
         <div className="tut-head">
           <span className="tut-count">
             Шаг {n}/{total}
@@ -325,6 +350,25 @@ const CSS = `
   transition: left .2s ease, top .2s ease, width .2s ease, height .2s ease;
 }
 .tut-hole.is-nodim { box-shadow: none; }
+.tut-hole.is-round { border-radius: 50%; outline: 3px solid rgba(214, 120, 60, 1); }
+.tut-hole.is-round::after {
+  content: ""; position: absolute; inset: -6px; border-radius: 50%;
+  border: 3px solid rgba(214, 120, 60, 0.9);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tut-hole.is-round::after { animation: tut-ring 1.2s ease-out infinite; }
+}
+@keyframes tut-ring { 0% { transform: scale(0.9); opacity: 1; } 100% { transform: scale(2.2); opacity: 0; } }
+.tut-arrow { position: absolute; width: 0; height: 0; border: 11px solid transparent; }
+.tut-arrow.is-right { left: -22px; margin-top: -11px; border-right-color: rgba(214, 120, 60, 0.95); }
+.tut-arrow.is-below { top: -22px; margin-left: -11px; border-bottom-color: rgba(214, 120, 60, 0.95); }
+.tut-arrow.is-above { bottom: -22px; margin-left: -11px; border-top-color: rgba(214, 120, 60, 0.95); }
+@media (prefers-reduced-motion: no-preference) {
+  .tut-arrow.is-right { animation: tut-nudge-x 1s ease-in-out infinite; }
+  .tut-arrow.is-below, .tut-arrow.is-above { animation: tut-nudge-y 1s ease-in-out infinite; }
+}
+@keyframes tut-nudge-x { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-5px); } }
+@keyframes tut-nudge-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @media (prefers-reduced-motion: no-preference) {
   .tut-hole { animation: tut-pulse 1.6s ease-in-out infinite; }
 }

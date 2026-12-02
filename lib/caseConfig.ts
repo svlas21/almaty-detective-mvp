@@ -17,8 +17,9 @@ export type Relocation = {
 
 /** Обучение «Шаг N/12» (components/TutorialOverlay.tsx): ID из сида учебного дела. */
 export type TutorialConfig = {
-  /** место преступления, куда игрок едет первым */
+  /** место преступления, куда игрок едет первым, и его подпись на карте (title метки) */
   sceneLocationId: string;
+  sceneLocationName: string;
   /** улики, которые надо найти на осмотре */
   sceneEvidenceIds: string[];
   /** первое заключение эксперта (тело → судмедэксперт) */
@@ -86,6 +87,7 @@ export const CASES: Record<string, CaseConfig> = {
     relocations: [],
     tutorial: {
       sceneLocationId: "1b6b4034-57a9-5f15-9ec3-a9266323d7c1",
+      sceneLocationName: "Фотоателье",
       sceneEvidenceIds: [
         "62b75256-cd75-5909-ad5b-9c6ee0f85079", "8f809d4d-5b7b-53c1-a5ec-e39142fb55cc", "4d866678-d241-5c88-bd53-cac3000e711f",
         "d50f68c9-99ad-5575-8f6b-80c430adfc3a", "964cee6e-98ad-5ad3-865f-816d42cfefc3", "19abe8ca-546d-5b86-9208-1d290d3bc484",
