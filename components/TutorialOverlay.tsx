@@ -194,7 +194,7 @@ const STEPS: Step[] = [
     pill: (s, t) => `Найдено ${t.sceneEvidenceIds.filter((id) => s.collectedIds.includes(id)).length} из ${t.sceneEvidenceIds.length}`,
     text: (s, t) => {
       if (findTarget(ASK_YES))
-        return "Время вышло. Нажмите «Да»: откроется список того, что могло лежать на месте.";
+        return "Время вышло. Если осмотрели не всё, что хотели, нажмите «Осмотреть снова». Если всё увидели и готовы собирать улики, нажмите «Да».";
       const n = t.sceneEvidenceIds.filter((id) => s.collectedIds.includes(id)).length;
       return `Отметьте в списке то, что видели, и улики уйдут в папку дела. Если что-то пропустили, нажмите «Осмотреть снова». Найдено: ${n} из ${t.sceneEvidenceIds.length}.`;
     },
