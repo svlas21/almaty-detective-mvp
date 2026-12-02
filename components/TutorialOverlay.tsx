@@ -41,8 +41,10 @@ type Step = {
   manual?: boolean;
   /** окно по центру */
   center?: boolean;
-  /** не затемнять экран (во время осмотра панорамы) */
-  noDim?: (s: TutorialSnapshot) => boolean;
+  /** игрок занят (читает, осматривает): только рамка на цели и значок, без плашки */
+  quiet?: (s: TutorialSnapshot, t: TutorialConfig) => boolean;
+  /** короткая надпись на свёрнутой подсказке */
+  pill?: (s: TutorialSnapshot, t: TutorialConfig) => string;
   /** показать шаг только когда условие верно; иначе — fallback-подсказка */
   ready?: (s: TutorialSnapshot, t: TutorialConfig) => boolean;
   waiting?: (s: TutorialSnapshot, t: TutorialConfig) => string;
@@ -63,6 +65,87 @@ function findTarget(t: Target | null | undefined): HTMLElement | null {
   return r.width > 0 && r.height > 0 ? el : null;
 }
 
+type Box = { l: number; t: number; r: number; b: number };
+
+/** что нельзя закрывать подсказкой: текст, кнопки, картинки, панорама */
+const OBSTACLES = "button, a, input, textarea, select, img, canvas, video, .pnlm-container, .evidence-tag-label, .timer-badge";
+
+function collectObstacles(): Box[] {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const out: Box[] = [];
+  const push = (r: DOMRect) => {
+    if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return;
+    if (r.width * r.height > vw * vh * 0.85) return; // фон во весь экран не в счёт
+    out.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+  };
+  document.querySelectorAll<HTMLElement>(OBSTACLES).forEach((el) => {
+    if (!el.closest(".tut-root")) push(el.getBoundingClientRect());
+  });
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.textContent || !node.textContent.trim()) continue;
+    const parent = node.parentElement;
+    if (!parent || parent.closest(".tut-root, style, script")) continue;
+    range.selectNodeContents(node);
+    Array.from(range.getClientRects()).forEach(push);
+  }
+  return out;
+}
+
+const inter = (a: Box, o: Box) => Math.max(0, Math.min(a.r, o.r) - Math.max(a.l, o.l)) * Math.max(0, Math.min(a.b, o.b) - Math.max(a.t, o.t));
+
+/** свободное место для плашки W×H поближе к точке prefer, не на цели */
+function freeSpot(sizes: { w: number; h: number }[], prefer: { x: number; y: number }, avoid: Box | null, obst: Box[]) {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const M = 12;
+  let best = { l: vw - sizes[0].w - 20, t: vh - sizes[0].h - 20, w: sizes[0].w, h: sizes[0].h };
+  let bestScore = Infinity;
+  for (const { w, h } of sizes) {
+    for (let t = M; t <= vh - h - M; t += 20) {
+      for (let l = M; l <= vw - w - M; l += 24) {
+        const box = { l, t, r: l + w, b: t + h };
+        if (avoid && inter(box, avoid) > 0) continue;
+        let ov = 0;
+        for (const o of obst) ov += inter(box, o);
+        const dx = Math.max(box.l - prefer.x, 0, prefer.x - box.r);
+        const dy = Math.max(box.t - prefer.y, 0, prefer.y - box.b);
+        const score = ov * 4 + Math.hypot(dx, dy);
+        if (score < bestScore) {
+          bestScore = score;
+          best = { l, t, w, h };
+        }
+      }
+    }
+  }
+  return best;
+}
+
+let measureCtx: CanvasRenderingContext2D | null = null;
+/** примерная высота плашки с текстом при ширине w */
+function panelHeight(text: string, w: number, withActions: boolean) {
+  measureCtx ??= document.createElement("canvas").getContext("2d");
+  let tw = text.length * 8;
+  if (measureCtx) {
+    measureCtx.font = "15px system-ui, -apple-system, sans-serif";
+    tw = measureCtx.measureText(text).width * 1.08;
+  }
+  const lines = Math.max(1, Math.ceil(tw / (w - 34)));
+  return 30 + 26 + lines * 22 + (withActions ? 46 : 0);
+}
+
+/** точка на границе прямоугольника, ближайшая к p */
+const clampTo = (b: Box, x: number, y: number) => ({ x: Math.min(b.r, Math.max(b.l, x)), y: Math.min(b.b, Math.max(b.t, y)) });
+
+/** кнопка «Карта Алматы»: в ГУВД и на месте осмотра у неё разные классы */
+const MAP_BTN: Target = { selector: "button", match: "Карта Алматы" };
+/** открыта карточка этого человека */
+const personOpen = (name: string) => Array.from(document.querySelectorAll("h2")).some((h) => (h.textContent ?? "").includes(name));
+/** улика в карточке эксперта или подозреваемого */
+const card = (name: string): Target => ({ selector: ".dossier-evidence-tag", match: name });
+
 /** кнопка «Да» на вопросе «Вы заметили какие-либо улики на месте?» */
 const ASK_YES: Target = { selector: ".evidence-ask-prompt .people-sheet-search-btn" };
 /** кнопка «Выехать на место» в карточке места на карте */
@@ -82,11 +165,12 @@ const STEPS: Step[] = [
     target: () => ({ selector: ".game-main > .timer-badge" }),
     text: () =>
       "Это игровые часы. Каждый выезд, осмотр и вопрос сдвигают их вперёд. Звание в конце зависит и от числа поездок, так что лишний раз лучше не ездить.",
+    done: (s, t) => s.locationId === t.sceneLocationId,
   },
   {
     target: (s, t) => {
       if (s.tab !== "map") return sidebar("Карта");
-      if (s.mapView === "location") return { selector: ".people-sheet-map-btn" };
+      if (s.mapView === "location") return MAP_BTN;
       return mapTarget(t.sceneLocationName);
     },
     text: (s) =>
@@ -99,7 +183,8 @@ const STEPS: Step[] = [
   },
   {
     target: (s) => (s.locationPhase === "searching" ? { selector: ".pnlm-container" } : { selector: ".people-sheet-search-btn" }),
-    noDim: (s) => s.locationPhase === "searching",
+    quiet: (s) => s.locationPhase === "searching",
+    pill: (s) => (s.locationPhase === "searching" ? "Крутите панораму, смотрите на пол" : "Обыскать место"),
     text: (s) =>
       s.locationPhase === "searching"
         ? "Крутите панораму мышью и не забывайте смотреть на пол. Запоминайте всё, что лежит не на своём месте."
@@ -107,8 +192,9 @@ const STEPS: Step[] = [
     done: (s) => s.locationPhase === "timeout",
   },
   {
-    target: () => (findTarget(ASK_YES) ? ASK_YES : { selector: ".evidence-cloud" }),
-    noDim: () => !findTarget(ASK_YES),
+    // в списке предметов подсказка свёрнута: под списком появляется карточка находки
+    target: () => (findTarget(ASK_YES) ? ASK_YES : null),
+    pill: (s, t) => `Найдено ${t.sceneEvidenceIds.filter((id) => s.collectedIds.includes(id)).length} из ${t.sceneEvidenceIds.length}`,
     text: (s, t) => {
       if (findTarget(ASK_YES))
         return "Время вышло. Нажмите «Да»: откроется список того, что могло лежать на месте.";
@@ -119,16 +205,31 @@ const STEPS: Step[] = [
   },
   {
     target: () => sidebar("Улики"),
+    // пока игрок читает найденное на месте, не мешаем
+    quiet: (s) => s.tab === "map",
+    pill: () => "Находки в папке «Улики»",
     text: () => "Найденное лежит в папке дела. Откройте её.",
     done: (s, _t, seen) => s.tab === "evidence" || seen.has("tab:evidence"),
   },
   {
-    target: (s) => (s.suspectOpen ? null : sidebar("Экспертиза")),
+    target: (s, t) => {
+      if (s.suspectOpen) return personOpen(t.firstExpertName) ? card(t.bodyEvidenceName) : null;
+      if (s.tab === "expertise") return { selector: ".people-slip", match: t.firstExpertName };
+      return sidebar("Экспертиза");
+    },
+    quiet: (s) => s.tab === "evidence",
+    pill: () => "Кану: тело Мельникова",
     text: () => "Вещи изучают эксперты. Откройте судмедэксперта Кана и покажите ему тело Мельникова.",
     done: (s, t) => s.collectedIds.includes(t.firstExpertiseId),
   },
   {
-    target: (s) => (s.suspectOpen ? null : sidebar("Подозреваемые")),
+    target: (s, t) => {
+      if (s.suspectOpen) return personOpen(t.partnerName) ? card(t.noteEvidenceName) : null;
+      if (s.tab === "suspects") return { selector: ".polaroid", match: t.partnerName };
+      return sidebar("Подозреваемые");
+    },
+    quiet: (s) => s.tab === "expertise",
+    pill: () => "Тулегенову: записку",
     text: () =>
       "Заключение Кана легло в папку, его тоже можно показывать. В ателье ждёт компаньон убитого, Нуржан Тулегенов. Поговорите с ним и покажите записку из ящика стойки.",
     done: (s, t) => s.presented.includes(`${t.partnerId}:${t.noteEvidenceId}`),
@@ -136,23 +237,27 @@ const STEPS: Step[] = [
   {
     manual: true,
     target: () => sidebar("Ежедневник"),
+    pill: () => "Ежедневник",
+    done: (s, t, seen) => seen.has("tab:log") || s.unlockedLocationIds.includes(t.secondLocationId),
     text: () => "Здесь по часам записано всё, что вы сделали. Если запутаетесь, загляните сюда.",
   },
   {
     ready: (s, t) => s.unlockedLocationIds.includes(t.secondLocationId),
+    pill: (s, t) => (s.unlockedLocationIds.includes(t.secondLocationId) ? "Новое место на карте" : "Книжку Сеитовой, потом Абишеву"),
     waiting: () =>
       "Покажите квитанционную книжку Сеитовой, а то, что она прочтёт, отнесите Абишеву. Он найдёт, где искать клиента.",
     target: (s, t) => {
-      if (s.suspectOpen) return null;
       if (s.tab !== "map") return sidebar("Карта");
-      if (s.mapView === "location") return { selector: ".people-sheet-map-btn" };
+      if (s.mapView === "location") return MAP_BTN;
       return mapTarget(t.secondLocationName);
     },
     text: () => "Справка Абишева открыла новое место. Поезжайте туда.",
     done: (s, t) => s.locationId === t.secondLocationId,
   },
   {
-    target: (s) => (s.suspectOpen ? null : sidebar("Обвинение")),
+    // в гараже игроку ещё работать: не подталкиваем, только значок
+    target: () => null,
+    pill: () => "Когда хватит улик: «Обвинение»",
     text: () => "Когда доказательств хватит, раскройте дело: выберите, кто убил, и приложите улики.",
     done: (s, _t, seen) => s.tab === "accuse" || seen.has("tab:accuse"),
   },
@@ -163,7 +268,18 @@ const STEPS: Step[] = [
   },
 ];
 
-type Progress = { step: number; off: boolean; seen: string[] };
+function Hole({ rect, round }: { rect: DOMRect; round: boolean }) {
+  const pad = round ? 12 : 6;
+  return (
+    <div
+      className={`tut-hole${round ? " is-round" : ""}`}
+      style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }}
+    />
+  );
+}
+
+/** hid — подсказка, убранная кнопкой «Далее»: шаг и экран, на котором её убрали */
+type Progress = { step: number; off: boolean; seen: string[]; hid?: string };
 
 export default function TutorialOverlay({ sessionId, snapshot }: { sessionId: string; snapshot: TutorialSnapshot }) {
   const tcfg = useCase().tutorial;
@@ -171,6 +287,8 @@ export default function TutorialOverlay({ sessionId, snapshot }: { sessionId: st
   const [p, setP] = useState<Progress | null>(null);
   const [rect, setRect] = useState<DOMRect | null>(null);
   const [, tick] = useState(0);
+  // подсказка без цели свёрнута в значок; номер шага, для которого её развернули
+  const [openStep, setOpenStep] = useState<number | null>(null);
 
   useEffect(() => {
     try {
@@ -204,7 +322,7 @@ export default function TutorialOverlay({ sessionId, snapshot }: { sessionId: st
     let i = p.step;
     while (i < STEPS.length) {
       const st = STEPS[i];
-      if (st.manual || !st.done) break;
+      if (!st.done) break;
       if (st.ready && !st.ready(snapshot, tcfg)) break;
       if (!st.done(snapshot, tcfg, seen)) break;
       i++;
@@ -237,6 +355,14 @@ export default function TutorialOverlay({ sessionId, snapshot }: { sessionId: st
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p?.step, JSON.stringify(target)]);
 
+  // пока обучение идёт, внизу страницы есть запас, чтобы текст можно было прокрутить выше подсказки
+  const active = !!tcfg && !!p && !p.off;
+  useEffect(() => {
+    if (!active) return;
+    document.body.classList.add("tut-pad");
+    return () => document.body.classList.remove("tut-pad");
+  }, [active]);
+
   if (!tcfg || !p || p.off || !step) return null;
 
   const n = p.step + 1;
@@ -246,65 +372,83 @@ export default function TutorialOverlay({ sessionId, snapshot }: { sessionId: st
   const last = p.step === STEPS.length - 1;
   const next = () => save({ ...p, step: p.step + 1 });
   const close = () => save({ ...p, off: true });
+  // новый экран внутри шага (ГУВД, карта, карточка места) считается новой подсказкой
+  const hideKey = `${p.step}|${JSON.stringify(target)}`;
+  const hide = () => save({ ...p, hid: hideKey });
 
   const centered = step.center && isReady;
+  // игрок нажал «Далее»: до следующего шага подсказки нет
+  if (!centered && !step.manual && p.hid === hideKey) return null;
   const highlight = isReady && rect && !centered;
-  const noDim = !!step.noDim?.(snapshot);
-  const dim = centered || (highlight && !noDim);
+  // затемнение только у окна по центру; остальное время игрок видит сюжет целиком
+  const dim = centered;
+  const quiet = !centered && (snapshot.suspectOpen || !!step.quiet?.(snapshot, tcfg));
   const round = !!rect && rect.width <= 40 && rect.height <= 40;
-  let placement: "right" | "below" | "above" | "none" = "none";
-  let arrowAt = 0;
+  // нечего подсветить (открыт разговор, ждём условия): подсказка не лезет на текст
+  const docked = !centered && (!highlight || quiet);
+  const expanded = openStep === p.step;
 
-  // плашка рядом с элементом: справа от бокового меню, иначе под или над элементом
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const obst = !centered ? collectObstacles() : [];
+
+  if (docked && !expanded) {
+    const label = step.pill?.(snapshot, tcfg) ?? "Подсказка";
+    const pw = Math.min(vw - 24, 120 + label.length * 8);
+    const holeBox = highlight && rect ? { l: rect.left - 16, t: rect.top - 16, r: rect.right + 16, b: rect.bottom + 16 } : null;
+    const spot = freeSpot([{ w: pw, h: 40 }], { x: vw, y: vh }, holeBox, obst);
+    return (
+      <div className="tut-root" aria-live="polite">
+        <style>{CSS}</style>
+        {highlight && rect && <Hole rect={rect} round={round} />}
+        <button key={p.step} className="tut-pill" style={{ left: spot.l, top: spot.t }} onClick={() => setOpenStep(p.step)} title="Показать подсказку">
+          <span className="tut-count">Шаг {n}/{total}</span>
+          <span>{label}</span>
+        </button>
+      </div>
+    );
+  }
+
+  // плашка там, где под ней нет текста, кнопок и картинок, поближе к цели
   let panelStyle: React.CSSProperties;
-  const W = 340;
+  let arrow: { x1: number; y1: number; x2: number; y2: number } | null = null;
+  const withActions = true; // у каждой плашки есть кнопка «Далее»
   if (centered) {
     panelStyle = { left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: 560 };
-  } else if (highlight && rect) {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    if (rect.right < 120) {
-      const top = Math.max(12, Math.min(vh - 220, cy - 40));
-      panelStyle = { left: rect.right + 22, top, width: W };
-      placement = "right";
-      arrowAt = cy - top;
-    } else if (rect.height > vh * 0.5) {
-      panelStyle = { left: Math.max(12, Math.min(vw - W - 12, cx - W / 2)), bottom: 20, width: W };
-    } else {
-      const below = rect.bottom + 22 + 200 < vh;
-      const left = Math.max(12, Math.min(vw - W - 12, cx - W / 2));
-      panelStyle = { left, ...(below ? { top: rect.bottom + 22 } : { bottom: vh - rect.top + 22 }), width: W };
-      placement = below ? "below" : "above";
-      arrowAt = Math.max(18, Math.min(W - 18, cx - left));
-    }
   } else {
-    panelStyle = { left: "50%", bottom: 20, transform: "translateX(-50%)", width: 420 };
+    const sizes = [340, 460, 600].filter((w) => w <= vw - 24).map((w) => ({ w, h: panelHeight(text, w, withActions) }));
+    const pad = round ? 16 : 10;
+    const avoid = highlight && rect ? { l: rect.left - pad, t: rect.top - pad, r: rect.right + pad, b: rect.bottom + pad } : null;
+    const prefer = highlight && rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : { x: vw, y: vh };
+    const spot = sizes.length ? freeSpot(sizes, prefer, avoid, obst) : { l: 12, t: 12, w: vw - 24, h: 0 };
+    panelStyle = { left: spot.l, top: spot.t, width: spot.w };
+    if (avoid) {
+      // стрелка от плашки к подсвеченному элементу
+      const box = { l: spot.l, t: spot.t, r: spot.l + spot.w, b: spot.t + spot.h };
+      const from = clampTo(box, prefer.x, prefer.y);
+      const to = clampTo(avoid, from.x, from.y);
+      if (Math.hypot(to.x - from.x, to.y - from.y) > 16) arrow = { x1: from.x, y1: from.y, x2: to.x, y2: to.y };
+    }
   }
 
   return (
     <div className="tut-root" aria-live="polite">
       <style>{CSS}</style>
       {dim && !highlight && <div className="tut-dim" />}
-      {highlight && rect && (
-        <div
-          className={`tut-hole${noDim ? " is-nodim" : ""}${round ? " is-round" : ""}`}
-          style={
-            round
-              ? { left: rect.left - 12, top: rect.top - 12, width: rect.width + 24, height: rect.height + 24 }
-              : { left: rect.left - 6, top: rect.top - 6, width: rect.width + 12, height: rect.height + 12 }
-          }
-        />
+      {highlight && rect && <Hole rect={rect} round={round} />}
+      {arrow && (
+        <svg className="tut-link" width={vw} height={vh} aria-hidden>
+          <line x1={arrow.x1} y1={arrow.y1} x2={arrow.x2} y2={arrow.y2} />
+          {(() => {
+            const a = Math.atan2(arrow.y2 - arrow.y1, arrow.x2 - arrow.x1);
+            const k = 13;
+            const p1 = `${arrow.x2 - k * Math.cos(a - 0.5)},${arrow.y2 - k * Math.sin(a - 0.5)}`;
+            const p2 = `${arrow.x2 - k * Math.cos(a + 0.5)},${arrow.y2 - k * Math.sin(a + 0.5)}`;
+            return <polyline points={`${p1} ${arrow.x2},${arrow.y2} ${p2}`} />;
+          })()}
+        </svg>
       )}
       <div className={`tut-panel${centered ? " is-center" : ""}`} style={panelStyle} role="dialog" aria-label={`Обучение, шаг ${n} из ${total}`}>
-        {highlight && placement !== "none" && (
-          <span
-            className={`tut-arrow is-${placement}`}
-            style={placement === "right" ? { top: arrowAt } : { left: arrowAt }}
-            aria-hidden
-          />
-        )}
         <div className="tut-head">
           <span className="tut-count">
             Шаг {n}/{total}
@@ -314,6 +458,13 @@ export default function TutorialOverlay({ sessionId, snapshot }: { sessionId: st
           </button>
         </div>
         <p className="tut-text">{text}</p>
+        {!centered && !step.manual && (
+          <div className="tut-actions">
+            <button className="tut-btn" onClick={hide}>
+              Далее
+            </button>
+          </div>
+        )}
         {(step.manual || last || p.step === 0) && (
           <div className="tut-actions">
             {p.step === 0 && (
@@ -352,11 +503,9 @@ const CSS = `
 }
 .tut-hole {
   position: fixed; border-radius: 10px;
-  box-shadow: 0 0 0 9999px rgba(4, 5, 8, 0.84);
   outline: 2px solid rgba(214, 120, 60, 0.95);
   transition: left .2s ease, top .2s ease, width .2s ease, height .2s ease;
 }
-.tut-hole.is-nodim { box-shadow: none; }
 .tut-hole.is-round { border-radius: 50%; outline: 3px solid rgba(214, 120, 60, 1); }
 .tut-hole.is-round::after {
   content: ""; position: absolute; inset: -6px; border-radius: 50%;
@@ -366,16 +515,11 @@ const CSS = `
   .tut-hole.is-round::after { animation: tut-ring 1.2s ease-out infinite; }
 }
 @keyframes tut-ring { 0% { transform: scale(0.9); opacity: 1; } 100% { transform: scale(2.2); opacity: 0; } }
-.tut-arrow { position: absolute; width: 0; height: 0; border: 11px solid transparent; }
-.tut-arrow.is-right { left: -22px; margin-top: -11px; border-right-color: rgba(214, 120, 60, 0.95); }
-.tut-arrow.is-below { top: -22px; margin-left: -11px; border-bottom-color: rgba(214, 120, 60, 0.95); }
-.tut-arrow.is-above { bottom: -22px; margin-left: -11px; border-top-color: rgba(214, 120, 60, 0.95); }
-@media (prefers-reduced-motion: no-preference) {
-  .tut-arrow.is-right { animation: tut-nudge-x 1s ease-in-out infinite; }
-  .tut-arrow.is-below, .tut-arrow.is-above { animation: tut-nudge-y 1s ease-in-out infinite; }
+.tut-link { position: fixed; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.tut-link line, .tut-link polyline {
+  fill: none; stroke: rgba(214, 120, 60, 0.95); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.6));
 }
-@keyframes tut-nudge-x { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-5px); } }
-@keyframes tut-nudge-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @media (prefers-reduced-motion: no-preference) {
   .tut-hole { animation: tut-pulse 1.6s ease-in-out infinite; }
 }
@@ -393,6 +537,22 @@ const CSS = `
 .tut-count { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #d6783c; font-weight: 700; }
 .tut-x { background: none; border: 0; color: #9a948a; font-size: 20px; line-height: 1; cursor: pointer; padding: 0 2px; }
 .tut-x:hover { color: #ece6d8; }
+body.tut-pad { padding-bottom: 96px; }
+.tut-pill {
+  position: fixed; pointer-events: auto; white-space: nowrap;
+  display: flex; align-items: center; gap: 10px;
+  background: #1b1f27; color: #ece6d8; border: 1px solid rgba(214, 120, 60, 0.7);
+  border-radius: 999px; padding: 9px 16px; font-size: 14px; cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+}
+.tut-pill:hover { border-color: #d6783c; }
+@media (prefers-reduced-motion: no-preference) {
+  .tut-pill { animation: tut-pill-in 1.4s ease-out 2; }
+}
+@keyframes tut-pill-in {
+  0% { box-shadow: 0 0 0 0 rgba(214, 120, 60, 0.7), 0 8px 24px rgba(0,0,0,0.45); }
+  100% { box-shadow: 0 0 0 14px rgba(214, 120, 60, 0), 0 8px 24px rgba(0,0,0,0.45); }
+}
 .tut-text { margin: 0; }
 .tut-panel.is-center { padding: 24px 28px 22px; font-size: 19px; line-height: 1.5; border-width: 2px; box-shadow: 0 24px 64px rgba(0,0,0,0.6); }
 .tut-panel.is-center .tut-count { font-size: 14px; }

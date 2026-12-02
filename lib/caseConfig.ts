@@ -30,6 +30,10 @@ export type TutorialConfig = {
   /** второе место и его подпись на карте (title метки) */
   secondLocationId: string;
   secondLocationName: string;
+  firstExpertName: string;
+  bodyEvidenceName: string;
+  partnerName: string;
+  noteEvidenceName: string;
 };
 
 export type CaseConfig = {
@@ -97,6 +101,10 @@ export const CASES: Record<string, CaseConfig> = {
       noteEvidenceId: "19abe8ca-546d-5b86-9208-1d290d3bc484",
       secondLocationId: "5c630b0e-9070-5a59-9f56-8841328f3d26",
       secondLocationName: "Гараж №47",
+      firstExpertName: "Кан",
+      bodyEvidenceName: "Тело Мельникова",
+      partnerName: "Тулегенов",
+      noteEvidenceName: "Записка и договор",
     },
   },
 };
