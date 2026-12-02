@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
-import { gameMinutes, stamp } from "@/lib/journal";
+import { spendMinutes, stamp } from "@/lib/journal";
+import { TIME_COSTS } from "@/lib/scoring";
 import { requireOnSite } from "@/lib/onSite";
 
 export const dynamic = "force-dynamic";
@@ -32,8 +33,6 @@ export async function POST(
   const { questionIndex } = (await req.json()) as { questionIndex?: number };
   const db = supabaseAdmin();
   const { sessionId, characterId } = params;
-  // Игровое время для ежедневника — параллельно с остальными запросами
-  const gmPromise = gameMinutes(db, sessionId);
 
   if (typeof questionIndex !== "number") {
     return NextResponse.json({ error: "questionIndex обязателен" }, { status: 400 });
@@ -110,8 +109,10 @@ export async function POST(
     }
   }
 
+  // впервые прочитанный вопрос протокола стоит времени, перечитать бесплатно
+  const gm = await spendMinutes(db, sessionId, firstView ? TIME_COSTS.INTERROGATE_OR_INSPECT : 0);
   const log = newEntries.length
-    ? [...(state.log ?? []), ...stamp(newEntries, await gmPromise)]
+    ? [...(state.log ?? []), ...stamp(newEntries, gm)]
     : state.log ?? [];
 
   const { error: updateError } = await db

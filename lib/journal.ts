@@ -13,6 +13,17 @@ export async function gameMinutes(db: Db, sessionId: string): Promise<number | n
   return typeof data?.elapsed_minutes === "number" ? data.elapsed_minutes : null;
 }
 
+/**
+ * Действие стоит игрового времени (допрос, экспертиза): прибавляет minutes
+ * атомарно (supabase/074_add_game_minutes.sql) и возвращает новое время для
+ * записи в ежедневнике. minutes = 0 — повтор, время не идёт.
+ */
+export async function spendMinutes(db: Db, sessionId: string, minutes: number): Promise<number | null> {
+  if (minutes <= 0) return gameMinutes(db, sessionId);
+  const { data, error } = await db.rpc("add_game_minutes", { p_session: sessionId, p_minutes: minutes });
+  return !error && typeof data === "number" ? data : gameMinutes(db, sessionId);
+}
+
 /** Ставит игровое время новым записям (если у записи своего gm нет). */
 export function stamp<T extends Record<string, unknown>>(entries: T[], gm: number | null): T[] {
   if (gm === null) return entries;

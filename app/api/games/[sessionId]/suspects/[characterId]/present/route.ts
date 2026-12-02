@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
-import { gameMinutes, stamp } from "@/lib/journal";
+import { spendMinutes, stamp } from "@/lib/journal";
+import { TIME_COSTS } from "@/lib/scoring";
 import { requireOnSite } from "@/lib/onSite";
 import { resolveReactionRules, type ReactionRule } from "@/lib/graphRules";
 import { isFemaleName } from "@/lib/gender";
@@ -117,8 +118,6 @@ export async function POST(
   const { evidenceId } = await req.json();
   const db = supabaseAdmin();
   const { sessionId, characterId } = params;
-  // Игровое время для ежедневника — параллельно с остальными запросами
-  const gmPromise = gameMinutes(db, sessionId);
 
   // Состояние, персонаж и улика читаются одновременно (раньше — по очереди);
   // параллельно — проверка «следователь на месте» (lib/onSite.ts)
@@ -285,7 +284,9 @@ export async function POST(
   const viewedReactionKey = `${characterId}:${evidenceId}`;
   const viewedReactions = Array.from(new Set([...(state.viewed_reactions ?? []), viewedReactionKey]));
 
-  const gm = await gmPromise;
+  // первый показ этой вещи этому человеку стоит времени, повтор бесплатно
+  const firstTime = !(state.viewed_reactions ?? []).includes(viewedReactionKey);
+  const gm = await spendMinutes(db, sessionId, firstTime ? TIME_COSTS.INTERROGATE_OR_INSPECT : 0);
   await db
     .from("session_state")
     .update({
