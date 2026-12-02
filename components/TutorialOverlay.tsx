@@ -386,6 +386,13 @@ export default function TutorialOverlay({ sessionId, snapshot }: { sessionId: st
   const last = p.step === STEPS.length - 1;
   const next = () => save({ ...p, step: p.step + 1 });
   const close = () => save({ ...p, off: true });
+  // финал: закрыть обучение и прокрутить к разбору дела (видео или текст «Как всё было»)
+  const showTruth = () => {
+    close();
+    window.setTimeout(() => {
+      document.querySelector(".reveal-video, .debrief")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 50);
+  };
   // новый экран внутри шага (ГУВД, карта, карточка места) считается новой подсказкой
   const hideKey = `${p.step}|${JSON.stringify(target)}`;
   const hide = () => save({ ...p, hid: hideKey });
@@ -495,9 +502,9 @@ export default function TutorialOverlay({ sessionId, snapshot }: { sessionId: st
                 <button className="tut-btn is-ghost" onClick={close}>
                   Закрыть
                 </button>
-                <a className="tut-btn" href="/">
-                  К списку дел
-                </a>
+                <button className="tut-btn" onClick={showTruth}>
+                  Как всё было
+                </button>
               </>
             ) : (
               step.manual && (
