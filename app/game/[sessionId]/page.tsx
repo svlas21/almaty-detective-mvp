@@ -21,7 +21,7 @@ import IntroScreen from "@/components/IntroScreen";
 import AccusationScreen from "@/components/AccusationScreen";
 import PhoneCallOverlay, { PendingCall } from "@/components/PhoneCallOverlay";
 import CaseJournal, { type JournalEntry } from "@/components/CaseJournal";
-import TypedText from "@/components/TypedText";
+import TypedText, { forgetTyped } from "@/components/TypedText";
 import SearchVerdict from "@/components/SearchVerdict";
 import { paper, stamp } from "@/lib/sfx";
 import HelpGuide from "@/components/HelpGuide";
@@ -401,6 +401,7 @@ export default function GameScreen() {
     // новая партия (в т.ч. после «Начать заново») — обучение снова с первого шага
     try {
       window.localStorage.removeItem(`tutorial:${sessionId}`);
+      forgetTyped(sessionId); // после сброса реплики снова печатаются со звуком
     } catch {}
     setNavigating(true);
     try {
