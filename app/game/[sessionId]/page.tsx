@@ -398,6 +398,10 @@ export default function GameScreen() {
   }
 
   async function handleIntroFinish(characterId: string) {
+    // новая партия (в т.ч. после «Начать заново») — обучение снова с первого шага
+    try {
+      window.localStorage.removeItem(`tutorial:${sessionId}`);
+    } catch {}
     setNavigating(true);
     try {
       await fetch(`/api/games/${sessionId}/intro/complete`, {
