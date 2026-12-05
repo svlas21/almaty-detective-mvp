@@ -56,11 +56,9 @@ export default function Sidebar({ active, onChange }: SidebarProps) {
 
   return (
     <>
-      <nav className="sidebar">
-        {/* Выход в кабинет: прогресс партии хранится на сервере, ничего не теряется */}
-        <a className="sidebar-btn" href="/cabinet" title="В кабинет" aria-label="В кабинет" style={{ textDecoration: "none", display: "flex", alignItems: "center", justifyContent: "center" }}>
-          🗄
-        </a>
+      {/* Место под свёрнутую панель: сама панель фиксирована и при наведении выезжает поверх игры */}
+      <div className="sidebar-slot" aria-hidden="true" />
+      <nav className="sidebar" aria-label="Меню игры">
         {ITEMS.map((item) => (
           <button
             key={item.id}
@@ -68,7 +66,8 @@ export default function Sidebar({ active, onChange }: SidebarProps) {
             onClick={() => onChange(item.id)}
             title={item.label}
           >
-            {item.icon}
+            <span className="sidebar-ico">{item.icon}</span>
+            <span className="sidebar-text">{item.label}</span>
           </button>
         ))}
 
@@ -78,7 +77,8 @@ export default function Sidebar({ active, onChange }: SidebarProps) {
           aria-pressed={!muted}
           onClick={toggleSound}
         >
-          {muted ? "🔇" : "🔊"}
+          <span className="sidebar-ico">{muted ? "🔇" : "🔊"}</span>
+          <span className="sidebar-text">{muted ? "Звук выключен" : "Звук включён"}</span>
         </button>
 
         {IS_DEV && (
@@ -87,9 +87,16 @@ export default function Sidebar({ active, onChange }: SidebarProps) {
             title="Начать заново (только для тестов)"
             onClick={() => setConfirmOpen(true)}
           >
-            🔄
+            <span className="sidebar-ico">🔄</span>
+            <span className="sidebar-text">Начать заново</span>
           </button>
         )}
+
+        {/* Выход в кабинет: прогресс партии хранится на сервере, ничего не теряется */}
+        <a className="sidebar-btn sidebar-exit" href="/cabinet" title="В кабинет">
+          <span className="sidebar-ico">🗄</span>
+          <span className="sidebar-text">В кабинет</span>
+        </a>
       </nav>
 
       {confirmOpen && (
