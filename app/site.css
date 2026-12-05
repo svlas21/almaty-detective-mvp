@@ -1,0 +1,68 @@
+/* Страницы сайта «Следак» вне игры: вход и кабинет. Всё внутри .site, игру не задевает. */
+.site {
+  --s-bg: #15110e;
+  --s-bg-2: #0d0b09;
+  --s-line: #2b2420;
+  --s-text: #ede4d0;
+  --s-soft: #d6cbb6;
+  --s-mute: #9c907b;
+  --s-paper: #ede4d0;
+  --s-paper-2: #e2d5b8;
+  --s-ink: #1e1914;
+  --s-ink-soft: #4a4036;
+  --s-red: #c8102e;
+  --s-red-dark: #a50e25;
+  --s-violet: #3e2aa8;
+  --s-gold: #f3d9a0;
+  min-height: 100vh;
+  background: var(--s-bg);
+  color: var(--s-text);
+  font-family: var(--f-body), system-ui, sans-serif;
+}
+.site a { color: var(--s-text); }
+.site a:hover { color: var(--s-gold); }
+.site h1, .site h2, .site h3 { text-wrap: balance; }
+.site :focus-visible { outline: 2px solid var(--s-gold); outline-offset: 3px; }
+.site .display { font-family: var(--f-display), serif; font-weight: 900; }
+.site .mono { font-family: var(--font-pt-mono), "PT Mono", monospace; }
+.site .hand { font-family: var(--f-hand), cursive; font-weight: 700; }
+.site .wrap { max-width: 1320px; margin: 0 auto; padding-left: 32px; padding-right: 32px; }
+@media (max-width: 640px) { .site .wrap { padding-left: 20px; padding-right: 20px; } }
+
+.s-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 13px 22px; border: 0; border-radius: 0;
+  background: var(--s-red); color: #fff !important; font: 700 15px/1.2 var(--f-body), sans-serif;
+  text-decoration: none; cursor: pointer; transition: transform .15s ease, background-color .15s ease;
+}
+.s-btn:hover { transform: translateY(-2px); background: #b00e28; }
+.s-btn:disabled { opacity: .6; cursor: default; transform: none; }
+.s-btn.big { font-size: 18px; padding: 18px 28px; }
+.s-btn.ghost { background: transparent; color: var(--s-text) !important; border: 1.5px solid #6e6152; }
+.s-btn.ghost:hover { background: var(--s-text); color: var(--s-bg) !important; }
+.s-btn.ghost-ink { background: transparent; color: #2a221b !important; border: 1.5px solid #5a4630; }
+.s-btn.ghost-ink:hover { background: #2a221b; color: var(--s-paper) !important; }
+.s-btn.google { background: #fff; color: #1f1f1f !important; border: 1px solid #dadce0; font-weight: 600; }
+.s-btn.google:hover { background: #f3f3f3; }
+@media (prefers-reduced-motion: reduce) { .s-btn, .s-folder { transition: none !important; } .s-btn:hover { transform: none; } }
+
+/* Папка дела */
+.s-folder { position: relative; color: #2a221b; padding: 30px 28px; box-shadow: 0 24px 50px rgba(0,0,0,.5); transition: transform .2s ease; }
+.s-folder::before { content: ""; position: absolute; top: -22px; left: 0; height: 24px; width: 44%; background: inherit; border-radius: 8px 8px 0 0; }
+.s-folder:hover { transform: rotate(0deg) scale(1.015) !important; }
+.s-stamp { position: absolute; top: 26px; right: 22px; padding: 6px 14px; border: 3px solid currentColor; font-family: var(--font-pt-mono), monospace; font-weight: 700; font-size: 17px; background: rgba(242,235,221,.35); }
+.s-row { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px dashed rgba(90,70,48,.45); }
+.s-row span:first-child { font-family: var(--font-pt-mono), monospace; font-size: 14px; color: #5a4630; }
+.s-row span:last-child { font-weight: 700; font-size: 15px; text-align: right; }
+
+/* Формы входа */
+.s-field { display: grid; gap: 6px; }
+.s-field label { font-size: 14px; color: var(--s-ink-soft); }
+.s-field input {
+  min-height: 48px; padding: 12px 14px; border: 1.5px solid #b5a584; background: #fbf6ea;
+  font: 16px var(--f-body), sans-serif; color: var(--s-ink); border-radius: 0;
+}
+.s-field input:focus { outline: 2px solid var(--s-violet); outline-offset: 1px; border-color: var(--s-violet); }
+.s-error { margin: 0; padding: 10px 12px; background: #f6dcd6; color: #7a1020; font-size: 14px; line-height: 1.5; }
+.s-ok { margin: 0; padding: 10px 12px; background: #dfe7d4; color: #2f4a1c; font-size: 14px; line-height: 1.5; }
+.s-link { background: none; border: 0; padding: 0; color: var(--s-red-dark); font: 700 14px var(--f-body), sans-serif; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }

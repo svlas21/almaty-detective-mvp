@@ -57,6 +57,10 @@ export default function Sidebar({ active, onChange }: SidebarProps) {
   return (
     <>
       <nav className="sidebar">
+        {/* Выход в кабинет: прогресс партии хранится на сервере, ничего не теряется */}
+        <a className="sidebar-btn" href="/cabinet" title="В кабинет" aria-label="В кабинет" style={{ textDecoration: "none", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          🗄
+        </a>
         {ITEMS.map((item) => (
           <button
             key={item.id}
