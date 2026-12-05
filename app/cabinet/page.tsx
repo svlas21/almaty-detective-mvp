@@ -50,6 +50,9 @@ export default async function CabinetPage() {
   if (!user) redirect("/login?next=/cabinet");
   const db = supabaseAdmin();
   const name = displayName(user);
+  // Фото на удостоверении: аватар из Google (если входили через Google), иначе первая буква имени
+  const meta = (user.user_metadata ?? {}) as { avatar_url?: string; picture?: string };
+  const photo = meta.avatar_url || meta.picture || null;
 
   const [{ data: cases }, { data: purchases }] = await Promise.all([
     db.from("cases").select("id, title, price, intro_text").eq("is_published", true).order("created_at").returns<CaseRow[]>(),
@@ -168,8 +171,18 @@ export default async function CabinetPage() {
 
             <div style={{ flex: "0 1 440px", position: "relative", background: "#7a1f24", padding: 18, borderRadius: 6, boxShadow: "0 30px 60px rgba(0,0,0,.6)", transform: "rotate(2deg)" }}>
               <div style={{ background: "#f2ebdd", color: "#1e1914", padding: "22px 24px 24px", display: "flex", gap: 20 }}>
-                <div aria-hidden="true" className="display" style={{ flex: "none", width: 100, height: 128, background: "#c9bb9f", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 46, color: "#5a4630", border: "1px solid #9c907b" }}>
-                  {name.slice(0, 1).toUpperCase()}
+                <div style={{ flex: "none", position: "relative", width: 100, height: 128 }}>
+                  {photo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={photo.replace(/=s\d+-c$/, "=s256-c")} alt="" referrerPolicy="no-referrer" width={100} height={128} style={{ display: "block", width: 100, height: 128, objectFit: "cover", border: "1px solid #9c907b", filter: "grayscale(.35) sepia(.25) contrast(1.05)" }} />
+                  ) : (
+                    <div aria-hidden="true" className="display" style={{ width: 100, height: 128, background: "#c9bb9f", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 46, color: "#5a4630", border: "1px solid #9c907b", boxSizing: "border-box" }}>
+                      {name.slice(0, 1).toUpperCase()}
+                    </div>
+                  )}
+                  {/* Печать заходит на правый нижний угол фото, как на настоящем удостоверении */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/stamp-guvd.svg" alt="" aria-hidden="true" width={98} height={98} style={{ position: "absolute", right: -24, bottom: -36, width: 98, height: 98, transform: "rotate(-14deg)", opacity: 0.85, mixBlendMode: "multiply", pointerEvents: "none" }} />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p className="mono" style={{ margin: 0, fontSize: 12, color: "#7a6c58" }}>Служебное удостоверение № {badge}</p>
@@ -179,8 +192,6 @@ export default async function CabinetPage() {
                   <div className="s-row"><span>В работе</span><span>{work.length}</span></div>
                 </div>
               </div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/stamp-guvd.svg" alt="" aria-hidden="true" width={112} height={112} style={{ position: "absolute", right: 14, bottom: 6, width: 112, height: 112, transform: "rotate(-14deg)", opacity: 0.85, mixBlendMode: "multiply", pointerEvents: "none" }} />
             </div>
           </div>
         </section>
