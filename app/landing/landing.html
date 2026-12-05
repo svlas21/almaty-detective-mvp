@@ -1,0 +1,325 @@
+<style>
+
+a{color:#EDE4D0}a:hover{color:#F3D9A0}
+h1,h2,h3{text-wrap:balance}
+.hero-desk{cursor:none}
+@media (hover:none),(max-width:760px){.hero-desk .desk-dark{filter:brightness(.32) saturate(.6)!important}.hero-desk .desk-lit{display:none}.hero-desk{cursor:auto}}
+
+section[id]{scroll-margin-top:16px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #F3D9A0;outline-offset:3px}
+.skip{position:absolute;left:16px;top:-60px;z-index:80;background:#F3D9A0;color:#15110E;padding:12px 16px;font-weight:700}
+.skip:focus{top:12px}
+.l-btn{transition:transform .15s ease,background-color .15s ease,color .15s ease}
+.l-btn:hover{transform:translateY(-2px)}
+.ghost:hover{background:#EDE4D0;color:#15110E}
+.l-card{transition:transform .2s ease}
+.l-card:hover{transform:rotate(0deg) scale(1.03)}
+.board{container-type:inline-size}
+details summary{cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details[open] .plus{transform:rotate(45deg)}
+.plus{transition:transform .15s ease}
+@media (prefers-reduced-motion:reduce){.l-btn,.l-card,.plus{transition:none}.l-btn:hover,.l-card:hover{transform:none}}
+@media (max-width:760px){.nav-minor{display:none}}
+</style>
+
+<div style="position:relative;background:#15110E;color:#EDE4D0;font-family:var(--f-body),system-ui,sans-serif;min-height:100vh;overflow-x:hidden">
+<a class="skip" href="#main">Перейти к содержанию</a>
+
+<header style="position:absolute;top:0;left:0;right:0;z-index:20;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.7)">
+<div style="max-width:1320px;margin:0 auto;padding:18px 32px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+<a href="#top" aria-label="Следак, на главную" style="display:flex;align-items:center;gap:10px;text-decoration:none;min-height:44px">
+<img src="/logo.svg" alt="" width="52" height="52" style="display:block;width:52px;height:52px">
+<span translate="no" style="font-family:var(--f-brand),sans-serif;font-weight:700;font-size:24px;letter-spacing:.15em;padding-left:2px">СЛЕДАК</span>
+</a>
+<nav aria-label="Основное меню" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:15px;font-weight:500">
+<a class="nav-minor" href="#how" style="text-decoration:none;padding:12px">Как играть</a>
+<a class="nav-minor" href="#cases" style="text-decoration:none;padding:12px">Дела</a>
+<a class="nav-minor" href="#faq" style="text-decoration:none;padding:12px">Вопросы</a>
+<a href="/login" style="text-decoration:none;padding:12px;color:#D6CBB6">Войти</a>
+<a class="l-btn" href="/cabinet" style="text-shadow:none;margin-left:6px;text-decoration:none;background:#C8102E;color:#FFFFFF;padding:12px 20px;font-weight:700;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center">Взять дело</a>
+</nav>
+</div>
+</header>
+
+<main id="main">
+<!-- ГЕРОЙ: СТОЛ СЛЕДОВАТЕЛЯ ПОД ФОНАРЁМ -->
+<section id="top" class="hero-desk" style="--lx:72%;--ly:50%;position:relative;overflow:hidden;background:#0B0907;min-height:min(100vh,860px);display:flex;align-items:center;touch-action:pan-y">
+<img class="desk-dark" src="/landing/desk.jpg" alt="Стол следователя: папка «Дело № 9700», фотографии, пепельница, карта с красной нитью" width="2000" height="1116" fetchpriority="high" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center;filter:brightness(.14) saturate(.55)">
+<img class="desk-lit" aria-hidden="true" src="/landing/desk.jpg" alt="" width="2000" height="1116" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center;filter:brightness(1.05) contrast(1.05);-webkit-mask-image:radial-gradient(circle 240px at var(--lx) var(--ly),#000 0%,#000 40%,transparent 100%),linear-gradient(180deg,transparent 0,transparent 96px,#000 170px);-webkit-mask-composite:source-in;mask-image:radial-gradient(circle 240px at var(--lx) var(--ly),#000 0%,#000 40%,transparent 100%),linear-gradient(180deg,transparent 0,transparent 96px,#000 170px);mask-composite:intersect">
+<div class="desk-lit" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;background:radial-gradient(circle 260px at var(--lx) var(--ly),rgba(255,236,190,.5),rgba(255,236,190,0) 70%);-webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 96px,#000 170px);mask-image:linear-gradient(180deg,transparent 0,transparent 96px,#000 170px)"></div>
+<!-- затемнение под текстом -->
+<div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(14,11,9,.9) 0%,rgba(14,11,9,.72) 32%,rgba(14,11,9,.25) 52%,rgba(14,11,9,0) 64%)"></div>
+<div aria-hidden="true" style="position:absolute;inset:0;background:url(/landing/grain.png);opacity:.35;pointer-events:none"></div>
+<div style="position:relative;z-index:2;width:100%;max-width:1320px;margin:0 auto;padding:130px 32px 90px;box-sizing:border-box;pointer-events:none">
+<div style="pointer-events:auto;display:inline-block">
+<div style="max-width:600px;cursor:auto">
+<p style="margin:0 0 22px;font-family:var(--font-pt-mono),monospace;font-size:15px;color:#B8AC97">Детективная игра в браузере</p>
+<h1 style="margin:0;font-family:var(--f-display),serif;font-weight:900;font-size:clamp(44px,5.6vw,82px);line-height:1.02;letter-spacing:-0.01em">Мелкая деталь раскрывает дело.</h1>
+<p style="margin:10px 0 0;font-family:var(--f-hand),cursive;font-weight:700;font-size:clamp(40px,4.4vw,64px);line-height:1;color:#E0303F;transform:rotate(-3deg);transform-origin:left;display:inline-block;padding-bottom:10px;background:linear-gradient(#E0303F,#E0303F) left bottom/100% 3px no-repeat">Найдите её.</p>
+<p style="margin:26px 0 0;max-width:520px;font-size:clamp(17px,1.4vw,19px);line-height:1.6;color:#D6CBB6">Вам предстоит взять на себя роль следователя и распутать настоящее дело. Осматривайте место преступления, отправляйте улики экспертам, допрашивайте подозреваемых и ловите их на лжи. Соберите доказательства и предъявите обвинение!</p>
+<div style="margin-top:32px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+<a class="l-btn" href="/cabinet" style="text-decoration:none;background:#C8102E;color:#FFFFFF;font-weight:700;font-size:18px;padding:18px 28px;min-height:44px;box-sizing:border-box">Взять первое дело</a>
+<a class="l-btn ghost" href="#how" style="text-decoration:none;border:1.5px solid #6E6152;font-weight:600;font-size:17px;padding:17px 24px">Как ведётся следствие</a>
+</div>
+<p style="margin:18px 0 0;font-size:15px;color:#9C907B">Первое дело бесплатно. Около 20 минут. Ничего не нужно устанавливать.</p>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- ПРЕИМУЩЕСТВА: 4 ПЛИТКИ НА ОДИН ЭКРАН -->
+<section aria-labelledby="perks-title" style="position:relative;background:#100D0B;border-bottom:1px solid #2B2420;overflow:hidden;min-height:min(100vh,900px);display:flex;align-items:center">
+<div aria-hidden="true" style="position:absolute;inset:0;background:url(/landing/grain.png);opacity:.35;pointer-events:none"></div>
+<div style="position:relative;width:100%;max-width:1320px;margin:0 auto;padding:clamp(64px,7vw,96px) 32px;box-sizing:border-box">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 48px">
+<h2 id="perks-title" style="margin:0;font-family:var(--f-display),serif;font-weight:900;font-size:clamp(40px,4.6vw,66px);line-height:1.02">Это вам не сериал.</h2>
+<div style="max-width:460px">
+<p style="margin:0;font-size:clamp(17px,1.4vw,19px);line-height:1.55;color:#D6CBB6">Здесь нельзя дождаться последней серии и узнать, кто убийца.</p>
+<p style="margin:2px 0 0;font-family:var(--f-hand),cursive;font-weight:700;font-size:clamp(32px,3vw,44px);line-height:1.1;color:#E0303F;transform:rotate(-2deg);transform-origin:left;display:inline-block">Придётся поработать.</p>
+</div>
+</div>
+<ul style="margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:20px">
+<li style="list-style:none;display:flex;flex-direction:column;background:#1A1512;border:1px solid #2E2621;box-shadow:0 20px 40px rgba(0,0,0,.45)">
+<div style="position:relative;aspect-ratio:4/3;overflow:hidden">
+<div role="img" aria-label="Снимок двора из папки дела" style="position:absolute;inset:0;background:#0B0907 url(/landing/desk.jpg) no-repeat;background-size:450% auto;background-position:50.0% 0%;filter:sepia(.12) contrast(1.05) brightness(.92)"></div>
+<div aria-hidden="true" style="position:absolute;inset:0;box-shadow:inset 0 0 60px rgba(0,0,0,.6);background:linear-gradient(180deg,rgba(26,21,18,0) 60%,rgba(26,21,18,.85))"></div>
+<span aria-hidden="true" style="position:absolute;top:14px;left:14px;width:38px;height:34px;background:#F5C518;color:#111;font-family:var(--f-brand),sans-serif;font-weight:700;font-size:22px;display:flex;align-items:center;justify-content:center;clip-path:polygon(0 18%,50% 0,100% 18%,100% 100%,0 100%);padding-top:4px;box-sizing:border-box;box-shadow:0 4px 10px rgba(0,0,0,.4)">1</span>
+</div>
+<div style="padding:22px 24px 28px">
+<h3 style="margin:0;font-family:var(--f-display),serif;font-weight:900;font-size:clamp(22px,1.9vw,28px);line-height:1.1;color:#EDE4D0">Смотреть мало. Надо видеть.</h3>
+<p style="margin:12px 0 0;font-size:15px;line-height:1.55;color:#B8AC97">Осматривайте место преступления в&nbsp;360°. Даже самая обычная вещь может оказаться важной уликой.</p>
+</div>
+</li>
+<li style="list-style:none;display:flex;flex-direction:column;background:#1A1512;border:1px solid #2E2621;box-shadow:0 20px 40px rgba(0,0,0,.45)">
+<div style="position:relative;aspect-ratio:4/3;overflow:hidden">
+<div role="img" aria-label="Дактилоскопическая карта с отпечатками" style="position:absolute;inset:0;background:#0B0907 url(/landing/desk.jpg) no-repeat;background-size:500% auto;background-position:0% 100%;filter:sepia(.12) contrast(1.05) brightness(.92)"></div>
+<div aria-hidden="true" style="position:absolute;inset:0;box-shadow:inset 0 0 60px rgba(0,0,0,.6);background:linear-gradient(180deg,rgba(26,21,18,0) 60%,rgba(26,21,18,.85))"></div>
+<span aria-hidden="true" style="position:absolute;top:14px;left:14px;width:38px;height:34px;background:#F5C518;color:#111;font-family:var(--f-brand),sans-serif;font-weight:700;font-size:22px;display:flex;align-items:center;justify-content:center;clip-path:polygon(0 18%,50% 0,100% 18%,100% 100%,0 100%);padding-top:4px;box-sizing:border-box;box-shadow:0 4px 10px rgba(0,0,0,.4)">2</span>
+</div>
+<div style="padding:22px 24px 28px">
+<h3 style="margin:0;font-family:var(--f-display),serif;font-weight:900;font-size:clamp(22px,1.9vw,28px);line-height:1.1;color:#EDE4D0">На глаз&nbsp;— не считается.</h3>
+<p style="margin:12px 0 0;font-size:15px;line-height:1.55;color:#B8AC97">Передавайте улики экспертам. Они предоставят факты. Делать выводы&nbsp;— ваша работа.</p>
+</div>
+</li>
+<li style="list-style:none;display:flex;flex-direction:column;background:#1A1512;border:1px solid #2E2621;box-shadow:0 20px 40px rgba(0,0,0,.45)">
+<div style="position:relative;aspect-ratio:4/3;overflow:hidden">
+<div role="img" aria-label="Пепельница, полная окурков" style="position:absolute;inset:0;background:#0B0907 url(/landing/desk.jpg) no-repeat;background-size:650% auto;background-position:78.4% 0%;filter:sepia(.12) contrast(1.05) brightness(.92)"></div>
+<div aria-hidden="true" style="position:absolute;inset:0;box-shadow:inset 0 0 60px rgba(0,0,0,.6);background:linear-gradient(180deg,rgba(26,21,18,0) 60%,rgba(26,21,18,.85))"></div>
+<span aria-hidden="true" style="position:absolute;top:14px;left:14px;width:38px;height:34px;background:#F5C518;color:#111;font-family:var(--f-brand),sans-serif;font-weight:700;font-size:22px;display:flex;align-items:center;justify-content:center;clip-path:polygon(0 18%,50% 0,100% 18%,100% 100%,0 100%);padding-top:4px;box-sizing:border-box;box-shadow:0 4px 10px rgba(0,0,0,.4)">3</span>
+</div>
+<div style="padding:22px 24px 28px">
+<h3 style="margin:0;font-family:var(--f-display),serif;font-weight:900;font-size:clamp(22px,1.9vw,28px);line-height:1.1;color:#EDE4D0">Все говорят. Не все&nbsp;— правду.</h3>
+<p style="margin:12px 0 0;font-size:15px;line-height:1.55;color:#B8AC97">Допрашивайте свидетелей своими словами, сопоставляйте показания и находите противоречия.</p>
+</div>
+</li>
+<li style="list-style:none;display:flex;flex-direction:column;background:#1A1512;border:1px solid #2E2621;box-shadow:0 20px 40px rgba(0,0,0,.45)">
+<div style="position:relative;aspect-ratio:4/3;overflow:hidden">
+<div role="img" aria-label="Обложка папки «Дело № 9700»" style="position:absolute;inset:0;background:#0B0907 url(/landing/desk.jpg) no-repeat;background-size:320% auto;background-position:82.0% 39.7%;filter:sepia(.12) contrast(1.05) brightness(.92)"></div>
+<div aria-hidden="true" style="position:absolute;inset:0;box-shadow:inset 0 0 60px rgba(0,0,0,.6);background:linear-gradient(180deg,rgba(26,21,18,0) 60%,rgba(26,21,18,.85))"></div>
+<span aria-hidden="true" style="position:absolute;top:14px;left:14px;width:38px;height:34px;background:#F5C518;color:#111;font-family:var(--f-brand),sans-serif;font-weight:700;font-size:22px;display:flex;align-items:center;justify-content:center;clip-path:polygon(0 18%,50% 0,100% 18%,100% 100%,0 100%);padding-top:4px;box-sizing:border-box;box-shadow:0 4px 10px rgba(0,0,0,.4)">4</span>
+</div>
+<div style="padding:22px 24px 28px">
+<h3 style="margin:0;font-family:var(--f-display),serif;font-weight:900;font-size:clamp(22px,1.9vw,28px);line-height:1.1;color:#EDE4D0">Интуицию к делу не пришьёшь.</h3>
+<p style="margin:12px 0 0;font-size:15px;line-height:1.55;color:#B8AC97">Виновный. Орудие. Мотив. Каждый пункт обвинения придётся подкрепить доказательствами.</p>
+</div>
+</li>
+</ul>
+</div>
+</section>
+
+<!-- ЛИСТ 1: ДЕМОНСТРАЦИЯ ИГРЫ -->
+<section id="how" style="background:#EDE4D0;color:#1E1914">
+<div style="max-width:1320px;margin:0 auto;padding:clamp(80px,9vw,130px) 32px;display:flex;flex-wrap:wrap;gap:40px 80px">
+<div style="flex:0 1 380px">
+<p style="margin:0 0 14px;font-family:var(--font-pt-mono),monospace;font-size:15px;color:#7A6C58">Лист 1. Как ведётся следствие</p>
+<h2 style="margin:0;font-family:var(--f-display),serif;font-weight:900;font-size:clamp(36px,4vw,58px);line-height:1.04">Как ведётся следствие</h2>
+<p style="margin:22px 0 0;font-size:17px;line-height:1.65;color:#4A4036">Девяностые. В дежурную часть поступает вызов, и папка ложится на ваш стол. Свидетели путаются в показаниях, подозреваемые врут, а главная улика лежит там, куда никто не догадался посмотреть…</p>
+<p style="margin:14px 0 0;font-size:17px;line-height:1.65;color:#4A4036">После обвинения покажем, как всё было на самом деле.</p>
+<dl aria-label="Коротко об игре" style="margin:30px 0 0;padding:0;border-bottom:1px dashed #B5A584"><div style="display:flex;gap:16px;padding:11px 0;border-top:1px dashed #B5A584"><dt style="flex:0 0 132px;font-family:var(--font-pt-mono),monospace;font-size:14px;color:#7A6C58;padding-top:2px">Игроки</dt><dd style="margin:0;font-size:16px;line-height:1.45;color:#1E1914;font-weight:500">один или компанией у&nbsp;одного экрана</dd></div><div style="display:flex;gap:16px;padding:11px 0;border-top:1px dashed #B5A584"><dt style="flex:0 0 132px;font-family:var(--font-pt-mono),monospace;font-size:14px;color:#7A6C58;padding-top:2px">Первое дело</dt><dd style="margin:0;font-size:16px;line-height:1.45;color:#1E1914;font-weight:500">около 20 минут, бесплатно</dd></div><div style="display:flex;gap:16px;padding:11px 0;border-top:1px dashed #B5A584"><dt style="flex:0 0 132px;font-family:var(--font-pt-mono),monospace;font-size:14px;color:#7A6C58;padding-top:2px">Следующие дела</dt><dd style="margin:0;font-size:16px;line-height:1.45;color:#1E1914;font-weight:500">2&nbsp;990&nbsp;₸ за дело</dd></div><div style="display:flex;gap:16px;padding:11px 0;border-top:1px dashed #B5A584"><dt style="flex:0 0 132px;font-family:var(--font-pt-mono),monospace;font-size:14px;color:#7A6C58;padding-top:2px">Возраст</dt><dd style="margin:0;font-size:16px;line-height:1.45;color:#1E1914;font-weight:500">16+</dd></div><div style="display:flex;gap:16px;padding:11px 0;border-top:1px dashed #B5A584"><dt style="flex:0 0 132px;font-family:var(--font-pt-mono),monospace;font-size:14px;color:#7A6C58;padding-top:2px">Установка</dt><dd style="margin:0;font-size:16px;line-height:1.45;color:#1E1914;font-weight:500">не нужна, игра работает в&nbsp;браузере</dd></div></dl>
+</div>
+<ol style="flex:1 1 560px;min-width:0;margin:0;padding:0;list-style:none;font-family:var(--font-pt-mono),monospace">
+
+<li style="display:flex;gap:22px;padding:26px 0;border-top:1px solid #C9BB9F">
+<span aria-hidden="true" style="flex:none;width:48px;height:48px;border-radius:50%;border:2.5px solid #C8102E;color:#C8102E;display:flex;align-items:center;justify-content:center;font-family:var(--f-display),serif;font-weight:900;font-size:22px;transform:rotate(-8deg)">1</span>
+<div><h3 style="margin:0;font-family:var(--f-display),serif;font-weight:800;font-size:24px">Осмотр</h3><p style="margin:8px 0 0;font-size:16px;line-height:1.65;color:#3A3129">Крутите панораму места преступления и забирайте всё, что лежит не на своём месте.</p></div>
+</li>
+
+<li style="display:flex;gap:22px;padding:26px 0;border-top:1px solid #C9BB9F">
+<span aria-hidden="true" style="flex:none;width:48px;height:48px;border-radius:50%;border:2.5px solid #C8102E;color:#C8102E;display:flex;align-items:center;justify-content:center;font-family:var(--f-display),serif;font-weight:900;font-size:22px;transform:rotate(-8deg)">2</span>
+<div><h3 style="margin:0;font-family:var(--f-display),serif;font-weight:800;font-size:24px">Улики</h3><p style="margin:8px 0 0;font-size:16px;line-height:1.65;color:#3A3129">Находки ложатся в дело. Половина из них ничего не значит, и понять, какая половина, придётся вам.</p></div>
+</li>
+
+<li style="display:flex;gap:22px;padding:26px 0;border-top:1px solid #C9BB9F">
+<span aria-hidden="true" style="flex:none;width:48px;height:48px;border-radius:50%;border:2.5px solid #C8102E;color:#C8102E;display:flex;align-items:center;justify-content:center;font-family:var(--f-display),serif;font-weight:900;font-size:22px;transform:rotate(-8deg)">3</span>
+<div><h3 style="margin:0;font-family:var(--f-display),serif;font-weight:800;font-size:24px">Экспертиза и допрос</h3><p style="margin:8px 0 0;font-size:16px;line-height:1.65;color:#3A3129">Несите улики экспертам, кладите их перед подозреваемыми. Каждый ответ открывает новый адрес.</p></div>
+</li>
+
+<li style="display:flex;gap:22px;padding:26px 0;border-top:1px solid #C9BB9F">
+<span aria-hidden="true" style="flex:none;width:48px;height:48px;border-radius:50%;border:2.5px solid #C8102E;color:#C8102E;display:flex;align-items:center;justify-content:center;font-family:var(--f-display),serif;font-weight:900;font-size:22px;transform:rotate(-8deg)">4</span>
+<div><h3 style="margin:0;font-family:var(--f-display),serif;font-weight:800;font-size:24px">Обвинение</h3><p style="margin:8px 0 0;font-size:16px;line-height:1.65;color:#3A3129">Назовите виновного, орудие и мотив. Каждый пункт подкрепите уликой, иначе обвинение не выдержит.</p></div>
+</li>
+
+</ol>
+</div>
+<div style="max-width:1320px;margin:0 auto;padding:0 32px clamp(80px,9vw,130px)">
+<div role="img" aria-label="Место под ролик из игры" style="aspect-ratio:16/9;max-height:640px;width:100%;background:#1E1914;color:#9C907B;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;font-family:var(--font-pt-mono),monospace;font-size:15px;box-shadow:0 26px 50px rgba(30,25,20,.35)"><span style="font-size:44px;line-height:1;color:#EDE4D0" aria-hidden="true">▶</span>[ролик из игры, 20 секунд: панорама, улика, эксперт, допрос, обвинение]</div>
+<div style="margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:32px"><figure style="margin:0"><div role="img" aria-label="Место под скриншот: Осмотр 360°" style="aspect-ratio:16/10;background:#221C17;color:#8C8170;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--font-pt-mono),monospace;font-size:13px;padding:0 16px;box-shadow:0 10px 24px rgba(30,25,20,.25)">[скриншот из игры]</div><figcaption style="margin-top:12px"><span style="font-family:var(--f-display),serif;font-weight:800;font-size:19px;color:#1E1914">Осмотр 360°</span><br><span style="font-size:14px;color:#5B4F42">панорама места преступления</span></figcaption></figure><figure style="margin:0"><div role="img" aria-label="Место под скриншот: Улика" style="aspect-ratio:16/10;background:#221C17;color:#8C8170;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--font-pt-mono),monospace;font-size:13px;padding:0 16px;box-shadow:0 10px 24px rgba(30,25,20,.25)">[скриншот из игры]</div><figcaption style="margin-top:12px"><span style="font-family:var(--f-display),serif;font-weight:800;font-size:19px;color:#1E1914">Улика</span><br><span style="font-size:14px;color:#5B4F42">найденная вещь крупным планом</span></figcaption></figure><figure style="margin:0"><div role="img" aria-label="Место под скриншот: Эксперт" style="aspect-ratio:16/10;background:#221C17;color:#8C8170;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--font-pt-mono),monospace;font-size:13px;padding:0 16px;box-shadow:0 10px 24px rgba(30,25,20,.25)">[скриншот из игры]</div><figcaption style="margin-top:12px"><span style="font-family:var(--f-display),serif;font-weight:800;font-size:19px;color:#1E1914">Эксперт</span><br><span style="font-size:14px;color:#5B4F42">заключение по улике</span></figcaption></figure><figure style="margin:0"><div role="img" aria-label="Место под скриншот: Обвинение" style="aspect-ratio:16/10;background:#221C17;color:#8C8170;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--font-pt-mono),monospace;font-size:13px;padding:0 16px;box-shadow:0 10px 24px rgba(30,25,20,.25)">[скриншот из игры]</div><figcaption style="margin-top:12px"><span style="font-family:var(--f-display),serif;font-weight:800;font-size:19px;color:#1E1914">Обвинение</span><br><span style="font-size:14px;color:#5B4F42">виновный, орудие, мотив и улики к ним</span></figcaption></figure></div>
+</div>
+</section>
+
+<!-- ЛИСТ 2: КАТАЛОГ ДЕЛ + ЦЕНА -->
+<section id="cases" style="background:radial-gradient(80% 80% at 50% 0%,#2A2119,#15110E 70%)">
+<div style="max-width:1320px;margin:0 auto;padding:clamp(80px,9vw,130px) 32px">
+<p style="margin:0 0 14px;font-family:var(--font-pt-mono),monospace;font-size:15px;color:#9C907B">Лист 2. Картотека</p>
+<h2 style="margin:0;max-width:760px;font-family:var(--f-display),serif;font-weight:900;font-size:clamp(36px,4vw,58px);line-height:1.04">Дела, которые вас ждут</h2>
+<div style="margin-top:70px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:64px 32px;align-items:start">
+
+<article class="l-card" style="position:relative;background:#D9B97E;color:#2A221B;padding:28px 26px 30px;transform:rotate(-1.2deg);box-shadow:0 24px 50px rgba(0,0,0,.5)">
+<span aria-hidden="true" style="position:absolute;top:-24px;left:0;height:26px;width:46%;background:#D9B97E;border-radius:8px 8px 0 0"></span>
+<svg aria-hidden="true" width="26" height="64" viewBox="0 0 26 64" style="position:absolute;top:-18px;right:34px"><path d="M7 20V8a6 6 0 0 1 12 0v40a9 9 0 0 1-18 0V14" fill="none" stroke="#8A8F96" stroke-width="2.6" stroke-linecap="round"></path></svg>
+<p style="margin:0;font-family:var(--font-pt-mono),monospace;font-size:14px;color:#5A4630">Дело № 9700</p>
+<div role="img" aria-label="Место под кадр дела № 9700" style="margin-top:14px;height:180px;background:#221C17;display:flex;align-items:center;justify-content:center;font-size:13px;color:#8C8170;border:8px solid #F2EBDD;box-shadow:0 6px 14px rgba(0,0,0,.3)">[кадр из игры]</div>
+<h3 style="margin:22px 0 0;font-family:var(--f-display),serif;font-weight:900;font-size:34px">Проявка</h3>
+<p style="margin:10px 0 0;font-size:16px;line-height:1.55;color:#3D3124">Фотограф задержался после закрытия, а утром компаньон нашёл его у шкафа с негативами. Повод у компаньона был.</p>
+<p style="margin:16px 0 0;font-family:var(--font-pt-mono),monospace;font-size:14px;color:#5A4630">Около 20 минут. Начните с него.</p>
+<a class="l-btn" href="/cabinet" style="display:inline-block;margin-top:20px;text-decoration:none;background:#2A221B;color:#EDE4D0;font-weight:700;font-size:15px;padding:13px 22px;min-height:44px;box-sizing:border-box">Начать бесплатно</a>
+<span aria-hidden="true" style="position:absolute;top:130px;right:-10px;padding:6px 14px;border:3px solid #3E2AA8;color:#3E2AA8;font-family:var(--font-pt-mono),monospace;font-weight:700;font-size:18px;transform:rotate(-12deg);background:rgba(242,235,221,.35)">Бесплатно</span>
+</article>
+
+<article class="l-card" style="position:relative;background:#C9A46A;color:#2A221B;padding:28px 26px 30px;transform:rotate(.8deg);box-shadow:0 24px 50px rgba(0,0,0,.5)">
+<span aria-hidden="true" style="position:absolute;top:-24px;left:0;height:26px;width:46%;background:#C9A46A;border-radius:8px 8px 0 0"></span>
+<svg aria-hidden="true" width="26" height="64" viewBox="0 0 26 64" style="position:absolute;top:-18px;right:34px"><path d="M7 20V8a6 6 0 0 1 12 0v40a9 9 0 0 1-18 0V14" fill="none" stroke="#8A8F96" stroke-width="2.6" stroke-linecap="round"></path></svg>
+<p style="margin:0;font-family:var(--font-pt-mono),monospace;font-size:14px;color:#5A4630">Дело № 9704</p>
+<div role="img" aria-label="Место под кадр дела № 9704" style="margin-top:14px;height:180px;background:#221C17;display:flex;align-items:center;justify-content:center;font-size:13px;color:#8C8170;border:8px solid #F2EBDD;box-shadow:0 6px 14px rgba(0,0,0,.3)">[кадр из игры]</div>
+<h3 style="margin:22px 0 0;font-family:var(--f-display),serif;font-weight:900;font-size:34px">Угоревший</h3>
+<p style="margin:10px 0 0;font-size:16px;line-height:1.55;color:#3D3124">Владельца базы нашли в машине, в собственном гараже. Двигатель работал, света в районе не было. Дело закрыли, но судмедэксперт с этим не согласен.</p>
+<p style="margin:16px 0 0;font-family:var(--font-pt-mono),monospace;font-size:14px;color:#5A4630">2 990 ₸. Полная озвучка.</p>
+<a class="l-btn" href="/cabinet" style="display:inline-block;margin-top:20px;text-decoration:none;background:#2A221B;color:#EDE4D0;font-weight:700;font-size:15px;padding:13px 22px;min-height:44px;box-sizing:border-box">Открыть дело</a>
+<span aria-hidden="true" style="position:absolute;top:130px;right:-10px;padding:6px 14px;border:3px solid #A50E25;color:#A50E25;font-family:var(--font-pt-mono),monospace;font-weight:700;font-size:18px;transform:rotate(-12deg);background:rgba(242,235,221,.35)">Открыто</span>
+</article>
+
+<article class="l-card" style="position:relative;background:#B39468;color:#2A221B;padding:28px 26px 30px;transform:rotate(-.5deg);box-shadow:0 24px 50px rgba(0,0,0,.5)">
+<span aria-hidden="true" style="position:absolute;top:-24px;left:0;height:26px;width:46%;background:#B39468;border-radius:8px 8px 0 0"></span>
+<svg aria-hidden="true" width="26" height="64" viewBox="0 0 26 64" style="position:absolute;top:-18px;right:34px"><path d="M7 20V8a6 6 0 0 1 12 0v40a9 9 0 0 1-18 0V14" fill="none" stroke="#8A8F96" stroke-width="2.6" stroke-linecap="round"></path></svg>
+<p style="margin:0;font-family:var(--font-pt-mono),monospace;font-size:14px;color:#5A4630">Дело № 9705</p>
+<div role="img" aria-label="Место под кадр дела № 9705" style="margin-top:14px;height:180px;background:#221C17;display:flex;align-items:center;justify-content:center;font-size:13px;color:#8C8170;border:8px solid #F2EBDD;box-shadow:0 6px 14px rgba(0,0,0,.3)">[кадр из игры]</div>
+<h3 style="margin:22px 0 0;font-family:var(--f-display),serif;font-weight:900;font-size:34px">Яма</h3>
+<p style="margin:10px 0 0;font-size:16px;line-height:1.55;color:#3D3124">Хозяина автосервиса придавило машиной в смотровой яме. Фиксатор домкрата и правда был неисправен, и механик винит себя.</p>
+<p style="margin:16px 0 0;font-family:var(--font-pt-mono),monospace;font-size:14px;color:#5A4630">Готовится к выходу.</p>
+<a class="l-btn" href="/login?mode=signup" style="display:inline-block;margin-top:20px;text-decoration:none;background:#2A221B;color:#EDE4D0;font-weight:700;font-size:15px;padding:13px 22px;min-height:44px;box-sizing:border-box">Сообщить о выходе</a>
+<span aria-hidden="true" style="position:absolute;top:130px;right:-10px;padding:6px 14px;border:3px solid #5A4630;color:#5A4630;font-family:var(--font-pt-mono),monospace;font-weight:700;font-size:18px;transform:rotate(-12deg);background:rgba(242,235,221,.35)">Скоро</span>
+</article>
+
+</div>
+<p style="margin:56px 0 0;max-width:640px;font-size:17px;line-height:1.6;color:#D6CBB6">Первое дело бесплатно и проходится целиком, до обвинения. Каждое следующее стоит 2&nbsp;990&nbsp;₸. Подписки нет, вы платите только за дело, которое берёте.</p>
+</div>
+</section>
+
+<!-- ЛИСТ 3: КТО ВЕДЁТ ДЕЛО -->
+<section id="who" style="background:#15110E">
+<div style="max-width:1320px;margin:0 auto;padding:clamp(80px,9vw,130px) 32px">
+<p style="margin:0 0 14px;font-family:var(--font-pt-mono),monospace;font-size:15px;color:#9C907B">Лист 3. Кто ведёт дело</p>
+<h2 style="margin:0;max-width:760px;font-family:var(--f-display),serif;font-weight:900;font-size:clamp(36px,4vw,58px);line-height:1.04">Вдвоём, одному или компанией</h2>
+<div style="margin-top:64px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:56px 36px;align-items:start">
+
+<figure class="l-card" style="margin:0;background:#F2EBDD;padding:14px 14px 22px;transform:rotate(-2deg);box-shadow:0 20px 40px rgba(0,0,0,.5);position:relative">
+<span aria-hidden="true" style="position:absolute;top:-10px;left:50%;margin-left:-40px;width:80px;height:24px;background:rgba(240,226,168,.75);transform:rotate(-3deg)"></span>
+<img src="/landing/duo.jpg" alt="Пара на диване вечером: девушка показывает на ноутбук, парень записывает в блокнот" width="960" height="535" loading="lazy" style="display:block;width:100%;height:220px;object-fit:cover;object-position:center 35%;filter:sepia(.25) saturate(.8)">
+<figcaption style="margin-top:14px;color:#2A221B"><span style="font-family:var(--f-hand),cursive;font-weight:700;font-size:32px;line-height:1">Вдвоём</span><span style="display:block;margin-top:6px;font-size:15px;line-height:1.55;color:#4A4036">Один крутит панораму, другой ведёт записи. Спорить, кто врёт на допросе, будете точно.</span></figcaption>
+</figure>
+
+<figure class="l-card" style="margin:0;background:#F2EBDD;padding:14px 14px 22px;transform:rotate(1.5deg);box-shadow:0 20px 40px rgba(0,0,0,.5);position:relative">
+<span aria-hidden="true" style="position:absolute;top:-10px;left:50%;margin-left:-40px;width:80px;height:24px;background:rgba(240,226,168,.75);transform:rotate(-3deg)"></span>
+<img src="/landing/solo.jpg" alt="Мужчина вечером за кухонным столом с ноутбуком, блокнотом и чаем в подстаканнике" width="960" height="535" loading="lazy" style="display:block;width:100%;height:220px;object-fit:cover;object-position:center 40%;filter:sepia(.25) saturate(.8)">
+<figcaption style="margin-top:14px;color:#2A221B"><span style="font-family:var(--f-hand),cursive;font-weight:700;font-size:32px;line-height:1">Одному</span><span style="display:block;margin-top:6px;font-size:15px;line-height:1.55;color:#4A4036">Можно бросить на середине и вернуться завтра, улики дождутся.</span></figcaption>
+</figure>
+
+<figure class="l-card" style="margin:0;background:#F2EBDD;padding:14px 14px 22px;transform:rotate(-1deg);box-shadow:0 20px 40px rgba(0,0,0,.5);position:relative">
+<span aria-hidden="true" style="position:absolute;top:-10px;left:50%;margin-left:-40px;width:80px;height:24px;background:rgba(240,226,168,.75);transform:rotate(-3deg)"></span>
+<img src="/landing/group.jpg" alt="Четверо друзей у телевизора спорят, один показывает на экран" width="960" height="535" loading="lazy" style="display:block;width:100%;height:220px;object-fit:cover;object-position:center 45%;filter:sepia(.25) saturate(.8)">
+<figcaption style="margin-top:14px;color:#2A221B"><span style="font-family:var(--f-hand),cursive;font-weight:700;font-size:32px;line-height:1">Компанией</span><span style="display:block;margin-top:6px;font-size:15px;line-height:1.55;color:#4A4036">Выведите игру на телевизор и голосуйте, кого обвинить. Кто проиграл спор, ставит чайник.</span></figcaption>
+</figure>
+
+</div>
+</div>
+</section>
+
+<!-- ЛИСТ 5: FAQ -->
+<section id="faq" style="background:#EDE4D0;color:#1E1914">
+<div style="max-width:1320px;margin:0 auto;padding:clamp(80px,9vw,130px) 32px;display:flex;flex-wrap:wrap;gap:32px 80px">
+<div style="flex:0 1 360px">
+<p style="margin:0 0 14px;font-family:var(--font-pt-mono),monospace;font-size:15px;color:#7A6C58">Лист 4. Протокол допроса</p>
+<h2 style="margin:0;font-family:var(--f-display),serif;font-weight:900;font-size:clamp(34px,3.6vw,52px);line-height:1.04">Вопросы следствия</h2>
+</div>
+<div style="flex:1 1 560px;min-width:0;font-family:var(--font-pt-mono),monospace">
+
+<details style="border-top:1px solid #C9BB9F">
+<summary style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;min-height:44px;font-size:17px;font-weight:700"><span><span style="color:#A50E25">Вопрос:</span> Я ни разу не играл в детективы. Получится?</span><svg class="plus" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" style="flex:none"><path d="M9 2v14M2 9h14" stroke="#1E1914" stroke-width="2"></path></svg></summary>
+<p style="margin:0 0 22px;max-width:640px;font-size:16px;line-height:1.65;color:#3A3129"><span style="color:#7A6C58">Ответ:</span> Получится. Первое дело короткое, минут на двадцать, и по ходу игра сама подскажет, куда смотреть и что нажимать. Опыт не нужен, нужна внимательность.</p>
+</details>
+
+<details style="border-top:1px solid #C9BB9F">
+<summary style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;min-height:44px;font-size:17px;font-weight:700"><span><span style="color:#A50E25">Вопрос:</span> Надо что-то скачивать?</span><svg class="plus" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" style="flex:none"><path d="M9 2v14M2 9h14" stroke="#1E1914" stroke-width="2"></path></svg></summary>
+<p style="margin:0 0 22px;max-width:640px;font-size:16px;line-height:1.65;color:#3A3129"><span style="color:#7A6C58">Ответ:</span> Нет. Открываете сайт в браузере и сразу начинаете.</p>
+</details>
+
+<details style="border-top:1px solid #C9BB9F">
+<summary style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;min-height:44px;font-size:17px;font-weight:700"><span><span style="color:#A50E25">Вопрос:</span> Сколько времени займёт одно дело?</span><svg class="plus" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" style="flex:none"><path d="M9 2v14M2 9h14" stroke="#1E1914" stroke-width="2"></path></svg></summary>
+<p style="margin:0 0 22px;max-width:640px;font-size:16px;line-height:1.65;color:#3A3129"><span style="color:#7A6C58">Ответ:</span> Первое занимает минут двадцать. Остальные длиннее, примерно [ВРЕМЯ]. Можно бросить на середине и вернуться позже: всё, что вы нашли, останется в деле.</p>
+</details>
+
+<details style="border-top:1px solid #C9BB9F">
+<summary style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;min-height:44px;font-size:17px;font-weight:700"><span><span style="color:#A50E25">Вопрос:</span> Это настоящие преступления?</span><svg class="plus" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" style="flex:none"><path d="M9 2v14M2 9h14" stroke="#1E1914" stroke-width="2"></path></svg></summary>
+<p style="margin:0 0 22px;max-width:640px;font-size:16px;line-height:1.65;color:#3A3129"><span style="color:#7A6C58">Ответ:</span> Нет, все дела и все люди в них придуманы. Зато обстановка настоящая: квартиры, подъезды, вещи и разговоры такие, какими они были в девяностых.</p>
+</details>
+
+<details style="border-top:1px solid #C9BB9F">
+<summary style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;min-height:44px;font-size:17px;font-weight:700"><span><span style="color:#A50E25">Вопрос:</span> А если я обвиню не того?</span><svg class="plus" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" style="flex:none"><path d="M9 2v14M2 9h14" stroke="#1E1914" stroke-width="2"></path></svg></summary>
+<p style="margin:0 0 22px;max-width:640px;font-size:16px;line-height:1.65;color:#3A3129"><span style="color:#7A6C58">Ответ:</span> В первом деле ничего страшного: пересмотрите улики и попробуйте ещё раз. В платных делах так: [ПРАВИЛО].</p>
+</details>
+
+<details style="border-top:1px solid #C9BB9F">
+<summary style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;min-height:44px;font-size:17px;font-weight:700"><span><span style="color:#A50E25">Вопрос:</span> Можно играть вдвоём или компанией?</span><svg class="plus" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" style="flex:none"><path d="M9 2v14M2 9h14" stroke="#1E1914" stroke-width="2"></path></svg></summary>
+<p style="margin:0 0 22px;max-width:640px;font-size:16px;line-height:1.65;color:#3A3129"><span style="color:#7A6C58">Ответ:</span> Да, так даже интереснее. Садитесь у одного экрана и спорьте, кто из подозреваемых врёт. Платить за каждого не нужно, дело одно на всех.</p>
+</details>
+
+<details style="border-top:1px solid #C9BB9F">
+<summary style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;min-height:44px;font-size:17px;font-weight:700"><span><span style="color:#A50E25">Вопрос:</span> Сколько это стоит?</span><svg class="plus" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" style="flex:none"><path d="M9 2v14M2 9h14" stroke="#1E1914" stroke-width="2"></path></svg></summary>
+<p style="margin:0 0 22px;max-width:640px;font-size:16px;line-height:1.65;color:#3A3129"><span style="color:#7A6C58">Ответ:</span> Первое дело бесплатно. Каждое следующее стоит 2 990 ₸. Подписки нет, вы платите только за то дело, которое берёте.</p>
+</details>
+
+<div style="border-top:1px solid #C9BB9F"></div>
+</div>
+</div>
+</section>
+
+<!-- ФИНАЛ -->
+<section id="start" style="position:relative;overflow:hidden;background:#15110E;text-align:center;padding:clamp(100px,12vw,170px) 32px">
+<div aria-hidden="true" style="position:absolute;inset:0;background:repeating-linear-gradient(-14deg,rgba(243,217,160,.06) 0 36px,rgba(243,217,160,0) 36px 74px);-webkit-mask-image:radial-gradient(50% 70% at 50% 50%,#000,transparent 80%);mask-image:radial-gradient(50% 70% at 50% 50%,#000,transparent 80%)"></div>
+<img src="/logo.svg" alt="Логотип Следак: щит со следователем в кепке" width="140" height="140" style="position:relative;display:block;width:140px;height:140px;margin:0 auto 28px">
+<p style="position:relative;margin:0 0 18px;font-family:var(--font-pt-mono),monospace;font-size:16px;color:#9C907B">Дело № 9700. Статус: открыто</p>
+<h2 style="position:relative;margin:0 auto;max-width:900px;font-family:var(--f-display),serif;font-weight:900;font-size:clamp(44px,6vw,90px);line-height:1">Дело ждёт следователя</h2>
+<a class="l-btn" href="/cabinet" style="position:relative;display:inline-block;margin-top:40px;text-decoration:none;background:#C8102E;color:#FFFFFF;font-weight:700;font-size:19px;padding:20px 36px;min-height:44px;box-sizing:border-box">Начать бесплатное расследование</a>
+<p style="position:relative;margin:16px 0 0;font-size:15px;color:#9C907B">Бесплатно, без установки и без карты.</p>
+</section>
+</main>
+
+<footer style="background:#0D0B09;border-top:1px solid #2B2420;color:#9C907B;font-size:15px">
+<div style="max-width:1320px;margin:0 auto;padding:64px 32px 0;display:grid;grid-template-columns:minmax(260px,1.4fr) repeat(auto-fit,minmax(160px,1fr));gap:40px 48px">
+<div>
+<a href="#top" aria-label="Следак, наверх" style="display:inline-flex;align-items:center;gap:12px;text-decoration:none"><img src="/logo.svg" alt="" width="56" height="56" style="display:block;width:56px;height:56px"><span translate="no" style="font-family:var(--f-brand),sans-serif;font-weight:700;font-size:22px;letter-spacing:.15em;color:#EDE4D0">СЛЕДАК</span></a>
+<p style="margin:18px 0 0;max-width:300px;line-height:1.6">Детективная игра в браузере. Первое дело бесплатно.</p>
+<a class="l-btn" href="/cabinet" style="display:inline-block;margin-top:20px;text-decoration:none;background:#C8102E;color:#FFFFFF;font-weight:700;font-size:15px;padding:13px 22px;min-height:44px;box-sizing:border-box">Взять дело бесплатно</a>
+</div>
+<div><h2 style="margin:0 0 10px;font-family:var(--font-pt-mono),monospace;font-size:13px;color:#7A6C58;font-weight:400">Игра</h2><ul style="margin:0;padding:0;list-style:none"><li><a href="#how" style="color:#B8AC97;text-decoration:none;display:inline-block;padding:7px 0">Как играть</a></li><li><a href="#cases" style="color:#B8AC97;text-decoration:none;display:inline-block;padding:7px 0">Дела</a></li><li><a href="#faq" style="color:#B8AC97;text-decoration:none;display:inline-block;padding:7px 0">Вопросы</a></li><li><a href="/login" style="color:#B8AC97;text-decoration:none;display:inline-block;padding:7px 0">Войти</a></li></ul></div>
+<div><h2 style="margin:0 0 10px;font-family:var(--font-pt-mono),monospace;font-size:13px;color:#7A6C58;font-weight:400">Документы</h2><ul style="margin:0;padding:0;list-style:none"><li><a href="/offer" style="color:#B8AC97;text-decoration:none;display:inline-block;padding:7px 0">Публичная оферта</a></li><li><a href="/privacy" style="color:#B8AC97;text-decoration:none;display:inline-block;padding:7px 0">Политика конфиденциальности</a></li><li><a href="/offer" style="color:#B8AC97;text-decoration:none;display:inline-block;padding:7px 0">Оплата и возврат</a></li></ul></div>
+<div><h2 style="margin:0 0 10px;font-family:var(--font-pt-mono),monospace;font-size:13px;color:#7A6C58;font-weight:400">Связь</h2><ul style="margin:0;padding:0;list-style:none"><li><a href="#mail" style="color:#B8AC97;text-decoration:none;display:inline-block;padding:7px 0">[почта поддержки]</a></li><li><a href="#telegram" style="color:#B8AC97;text-decoration:none;display:inline-block;padding:7px 0">Telegram</a></li><li><a href="#instagram" style="color:#B8AC97;text-decoration:none;display:inline-block;padding:7px 0">Instagram</a></li><li><a href="#youtube" style="color:#B8AC97;text-decoration:none;display:inline-block;padding:7px 0">YouTube</a></li></ul></div>
+</div>
+<div style="max-width:1320px;margin:48px auto 0;padding:22px 32px 30px;border-top:1px solid #2B2420;display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;font-size:13px;line-height:1.6;color:#7A6C58">
+<p style="margin:0">© 2026 [ИП, название], БИН [номер]. sledak.kz</p>
+<p style="margin:0">Все персонажи и события вымышлены. 16+</p>
+</div>
+</footer>
+</div>
