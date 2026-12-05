@@ -7,18 +7,21 @@
  * (4096 px) сюда не пропускаем — их предзагружаем (preloadImage).
  */
 const OBJECT = "/storage/v1/object/public/";
-const RENDER = "/storage/v1/render/image/public/";
 
+// Ширины, которые разрешает оптимизатор Next.js (deviceSizes + imageSizes по умолчанию).
+const SIZES = [16, 32, 48, 64, 96, 128, 256, 384, 640, 750, 828, 1080, 1200, 1920, 2048, 3840];
+
+/**
+ * Картинки из Supabase Storage сжимает наш сервер (оптимизатор Next.js, /_next/image),
+ * а не Supabase: его «render/image» есть только на платном тарифе Pro.
+ * Ширина округляется вверх до разрешённой, результат кэшируется в .next/cache/images.
+ */
 export function img(url: string | null | undefined, opts: { w?: number; q?: number } = {}): string {
   if (!url) return "";
   if (!url.includes(OBJECT)) return url;
-  const params = new URLSearchParams();
-  if (opts.w) params.set("width", String(Math.min(3000, Math.round(opts.w))));
-  params.set("quality", String(opts.q ?? 75));
-  // Без resize=contain Supabase при одной ширине режет полосу из середины
-  // (портрет 1024×1024 → 200×1024), и в квадратной рамке видны только нос и рот.
-  params.set("resize", "contain");
-  return url.replace(OBJECT, RENDER) + "?" + params.toString();
+  const w = opts.w ? SIZES.find((s) => s >= opts.w!) ?? 3840 : 3840;
+  const params = new URLSearchParams({ url, w: String(w), q: String(opts.q ?? 75) });
+  return "/_next/image?" + params.toString();
 }
 
 const preloaded = new Set<string>();
