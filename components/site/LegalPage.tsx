@@ -77,7 +77,8 @@ export default function LegalPage({
                 <br />
                 Адрес: <R v={LEGAL.address} />
                 <br />
-                Почта: <R v={LEGAL.email} />, телефон: <R v={LEGAL.phone} />
+                Почта: <R v={LEGAL.email} />
+                {LEGAL.phone && <>, телефон: <R v={LEGAL.phone} /></>}
                 <br />
                 Сайт: {LEGAL.site}
               </p>
