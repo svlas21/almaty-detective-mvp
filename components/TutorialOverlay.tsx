@@ -399,7 +399,8 @@ export default function TutorialOverlay({ sessionId, snapshot }: { sessionId: st
 
   const centered = step.center && isReady;
   // меню слева раскрыто (игрок навёл мышь): подсказка к элементу вне меню прячется, чтобы не лечь поверх меню
-  const menuOpen = !!document.querySelector(".sidebar-rail:hover, nav.sidebar:hover");
+  const menuOpen = !!document.querySelector(".sidebar-rail:hover, nav.sidebar:hover") ||
+    !!document.querySelector("nav.sidebar :focus-visible");
   const targetInMenu = !!findTarget(target)?.closest("nav.sidebar");
   if (!centered && menuOpen && !targetInMenu) return null;
   // игрок нажал «Далее»: до следующего шага подсказки нет
