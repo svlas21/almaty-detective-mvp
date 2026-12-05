@@ -187,12 +187,12 @@ const sections: LegalSection[] = [
               <td>YouTube (Google LLC)</td>
               <td>Видео с разгадкой дела показывается через YouTube. Когда вы его запускаете, YouTube получает ваш IP-адрес и может сохранить свои cookie.</td>
             </tr>
-            <tr>
-              <td>
-                <R v={LEGAL.paymentProvider} />
-              </td>
-              <td>Приём оплаты. Данные карты вводятся на его странице.</td>
-            </tr>
+            {LEGAL.paymentProvider && (
+              <tr>
+                <td>{LEGAL.paymentProvider}</td>
+                <td>Приём оплаты. Данные карты вводятся на его странице.</td>
+              </tr>
+            )}
           </tbody>
         </table>
         <p>
