@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabaseServer";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { safeNext } from "@/lib/safeNext";
+import { LEGAL } from "@/lib/legal";
 
 export const dynamic = "force-dynamic";
 
@@ -23,8 +24,19 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(new URL(`/login?error=1&next=${encodeURIComponent(next)}`, base));
   }
 
+  const admin = supabaseAdmin();
+
+  // Согласие на обработку данных (ст. 8 Закона № 94-V): при регистрации по почте его пишет форма,
+  // при первом входе через Google — сюда, с датой и редакцией политики.
+  const meta = (data.user.user_metadata ?? {}) as Record<string, unknown>;
+  if (!meta.consent_at) {
+    await admin.auth.admin.updateUserById(data.user.id, {
+      user_metadata: { ...meta, consent_at: new Date().toISOString(), consent_version: LEGAL.version },
+    });
+  }
+
   // Профиль игрока: id = auth.users.id. Повторный вход ничего не ломает.
-  await supabaseAdmin()
+  await admin
     .from("profiles")
     .upsert({ id: data.user.id, email: data.user.email ?? "" }, { onConflict: "id" });
 

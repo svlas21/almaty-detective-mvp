@@ -58,7 +58,7 @@ html = html
   .replace(/\.card([:{\s,])/g, ".l-card$1");
 
 // Ссылки
-const links = { "#play": "/cabinet", "#login": "/login", "#offer": "/offer", "#privacy": "/privacy", "#refund": "/offer", "#notify": "/login?mode=signup" };
+const links = { "#play": "/cabinet", "#login": "/login", "#offer": "/offer", "#privacy": "/privacy", "#refund": "/offer#refund", "#notify": "/login?mode=signup" };
 html = html.replace(/href="(#[a-z]+)"/g, (m, h) => (links[h] ? `href="${links[h]}"` : m));
 html = html.replace("body{margin:0;background:#15110E}", "");
 

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabaseBrowser";
 import { safeNext } from "@/lib/safeNext";
 import Brand from "@/components/site/Brand";
+import { LEGAL } from "@/lib/legal";
 
 type Mode = "signin" | "signup" | "reset";
 
@@ -70,12 +71,12 @@ function LoginForm() {
         return;
       }
       if (mode === "signup") {
-        if (!agree) return setError("Отметьте согласие с политикой конфиденциальности.");
+        if (!agree) return setError("Отметьте согласие с политикой конфиденциальности и офертой.");
         if (password.length < 8) return setError("Пароль слишком короткий: нужно не меньше 8 символов.");
         const { data, error } = await sb.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: callback(next), data: { name: name.trim() } },
+          options: { emailRedirectTo: callback(next), data: { name: name.trim(), consent_at: new Date().toISOString(), consent_version: LEGAL.version } },
         });
         if (error) return setError(humanError(error.message));
         if (data.session) {
@@ -126,6 +127,12 @@ function LoginForm() {
               <button type="button" className="s-btn google" onClick={google} disabled={busy} style={{ width: "100%", marginTop: 24 }}>
                 <GoogleIcon /> Войти через Google
               </button>
+              <p style={{ margin: "10px 0 0", fontSize: 13, lineHeight: 1.5, color: "var(--s-ink-soft)" }}>
+                Нажимая кнопку, вы подтверждаете, что вам есть {LEGAL.minAge} лет, принимаете{" "}
+                <a href="/offer" style={{ color: "var(--s-red-dark)" }}>оферту</a> и соглашаетесь на обработку данных по{" "}
+                <a href="/privacy" style={{ color: "var(--s-red-dark)" }}>политике конфиденциальности</a>
+                {LEGAL.dataInKz ? "" : ", в том числе на их передачу за пределы Казахстана"}.
+              </p>
               <div aria-hidden="true" style={{ display: "flex", alignItems: "center", gap: 12, margin: "20px 0", color: "#7a6c58", fontSize: 13 }}>
                 <span style={{ flex: 1, height: 1, background: "#c9bb9f" }} />
                 или по почте
@@ -168,8 +175,9 @@ function LoginForm() {
               <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, lineHeight: 1.5, color: "var(--s-ink-soft)" }}>
                 <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} style={{ marginTop: 3, width: 18, height: 18 }} />
                 <span>
-                  Согласен с <a href="/privacy" style={{ color: "var(--s-red-dark)" }}>политикой конфиденциальности</a> и{" "}
-                  <a href="/offer" style={{ color: "var(--s-red-dark)" }}>публичной офертой</a>
+                  Мне есть {LEGAL.minAge} лет. Принимаю <a href="/offer" style={{ color: "var(--s-red-dark)" }}>публичную оферту</a> и даю согласие на обработку
+                  персональных данных по <a href="/privacy" style={{ color: "var(--s-red-dark)" }}>политике конфиденциальности</a>
+                  {LEGAL.dataInKz ? "" : ", в том числе на их передачу за пределы Казахстана"}
                 </span>
               </label>
             )}
