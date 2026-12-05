@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+<!-- Печать «Следака»: вымышленная, без государственного герба. -->
+<defs>
+  <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.75" result="holes"/>
+    <feComposite in="SourceGraphic" in2="holes" operator="in" result="worn"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="w"/>
+    <feDisplacementMap in="worn" in2="w" scale="2.2"/>
+  </filter>
+  <path id="top" d="M 68,150 A 82 82 0 0 1 232,150"/>
+  <path id="bottom" d="M 40,150 A 110 110 0 0 0 260,150"/>
+  <path id="micro" d="M 150,19 A 131 131 0 1 1 149.99,19"/>
+</defs>
+<g filter="url(#ink)" fill="none" stroke="#3E2AA8" opacity=".92">
+  <circle cx="150" cy="150" r="146" stroke-width="3.2"/>
+  <circle cx="150" cy="150" r="141" stroke-width="1"/>
+  <circle cx="150" cy="150" r="122" stroke-width="2.4"/>
+  <circle cx="150" cy="150" r="72" stroke-width="2"/>
+  <circle cx="150" cy="150" r="67" stroke-width="0.9"/>
+  <text font-family="'Arial Narrow','Helvetica Neue',Arial,sans-serif" font-weight="700" font-size="9.2" letter-spacing="1.1" fill="#3E2AA8" stroke="none"><textPath href="#micro" textLength="815" lengthAdjust="spacing">ГУВД ★ СЛЕДСТВЕННЫЙ ОТДЕЛ ★ ГУВД ★ СЛЕДСТВЕННЫЙ ОТДЕЛ ★ ГУВД ★ СЛЕДСТВЕННЫЙ ОТДЕЛ ★</textPath></text>
+  <text font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="34" letter-spacing="9" fill="#3E2AA8" stroke="none" text-anchor="middle"><textPath href="#top" startOffset="50%">ГУВД</textPath></text>
+  <text font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="19" letter-spacing="1.6" fill="#3E2AA8" stroke="none" text-anchor="middle"><textPath href="#bottom" startOffset="50%">СЛЕДСТВЕННЫЙ ОТДЕЛ</textPath></text>
+  <polygon points="46.00,144.00 48.22,149.94 54.56,150.22 49.59,154.17 51.29,160.28 46.00,156.78 40.71,160.28 42.41,154.17 37.44,150.22 43.78,149.94" fill="#3E2AA8" stroke="none"/><polygon points="254.00,144.00 256.22,149.94 262.56,150.22 257.59,154.17 259.29,160.28 254.00,156.78 248.71,160.28 250.41,154.17 245.44,150.22 251.78,149.94" fill="#3E2AA8" stroke="none"/>
+  <g stroke-linecap="round"><line x1="180.0" y1="150.0" x2="202.0" y2="150.0" stroke-width="2.2"/><line x1="179.0" y1="157.8" x2="200.2" y2="163.5" stroke-width="1.2"/><line x1="176.0" y1="165.0" x2="195.0" y2="176.0" stroke-width="2.2"/><line x1="171.2" y1="171.2" x2="186.8" y2="186.8" stroke-width="1.2"/><line x1="165.0" y1="176.0" x2="176.0" y2="195.0" stroke-width="2.2"/><line x1="157.8" y1="179.0" x2="163.5" y2="200.2" stroke-width="1.2"/><line x1="150.0" y1="180.0" x2="150.0" y2="202.0" stroke-width="2.2"/><line x1="142.2" y1="179.0" x2="136.5" y2="200.2" stroke-width="1.2"/><line x1="135.0" y1="176.0" x2="124.0" y2="195.0" stroke-width="2.2"/><line x1="128.8" y1="171.2" x2="113.2" y2="186.8" stroke-width="1.2"/><line x1="124.0" y1="165.0" x2="105.0" y2="176.0" stroke-width="2.2"/><line x1="121.0" y1="157.8" x2="99.8" y2="163.5" stroke-width="1.2"/><line x1="120.0" y1="150.0" x2="98.0" y2="150.0" stroke-width="2.2"/><line x1="121.0" y1="142.2" x2="99.8" y2="136.5" stroke-width="1.2"/><line x1="124.0" y1="135.0" x2="105.0" y2="124.0" stroke-width="2.2"/><line x1="128.8" y1="128.8" x2="113.2" y2="113.2" stroke-width="1.2"/><line x1="135.0" y1="124.0" x2="124.0" y2="105.0" stroke-width="2.2"/><line x1="142.2" y1="121.0" x2="136.5" y2="99.8" stroke-width="1.2"/><line x1="150.0" y1="120.0" x2="150.0" y2="98.0" stroke-width="2.2"/><line x1="157.8" y1="121.0" x2="163.5" y2="99.8" stroke-width="1.2"/><line x1="165.0" y1="124.0" x2="176.0" y2="105.0" stroke-width="2.2"/><line x1="171.2" y1="128.8" x2="186.8" y2="113.2" stroke-width="1.2"/><line x1="176.0" y1="135.0" x2="195.0" y2="124.0" stroke-width="2.2"/><line x1="179.0" y1="142.2" x2="200.2" y2="136.5" stroke-width="1.2"/></g>
+  <path d="M 150,120 L 174,129 L 172,158 Q 168,174 150,183 Q 132,174 128,158 L 126,129 Z" fill="#fff" stroke-width="2.4"/>
+  <polygon points="150.00,135.00 153.82,144.74 164.27,145.36 156.18,152.01 158.82,162.14 150.00,156.50 141.18,162.14 143.82,152.01 135.73,145.36 146.18,144.74" fill="#3E2AA8" stroke="none"/>
+</g>
+</svg>

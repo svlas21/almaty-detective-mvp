@@ -179,9 +179,8 @@ export default async function CabinetPage() {
                   <div className="s-row"><span>В работе</span><span>{work.length}</span></div>
                 </div>
               </div>
-              <span aria-hidden="true" className="mono" style={{ position: "absolute", right: 28, bottom: 24, width: 84, height: 84, borderRadius: "50%", border: "3px solid rgba(62,42,168,.75)", color: "rgba(62,42,168,.8)", fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", transform: "rotate(-14deg)" }}>
-                ГУВД<br />следственный<br />отдел
-              </span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/stamp-guvd.svg" alt="" aria-hidden="true" width={112} height={112} style={{ position: "absolute", right: 14, bottom: 6, width: 112, height: 112, transform: "rotate(-14deg)", opacity: 0.85, mixBlendMode: "multiply", pointerEvents: "none" }} />
             </div>
           </div>
         </section>
