@@ -56,48 +56,51 @@ export default function Sidebar({ active, onChange }: SidebarProps) {
 
   return (
     <>
-      {/* Место под свёрнутую панель: сама панель фиксирована и при наведении выезжает поверх игры */}
-      <div className="sidebar-slot" aria-hidden="true" />
-      <nav className="sidebar" aria-label="Меню игры">
-        {ITEMS.map((item) => (
-          <button
-            key={item.id}
-            className={`sidebar-btn ${active === item.id ? "active" : ""}`}
-            onClick={() => onChange(item.id)}
-            title={item.label}
-          >
-            <span className="sidebar-ico">{item.icon}</span>
-            <span className="sidebar-text">{item.label}</span>
-          </button>
-        ))}
+      {/* Узкая полоса держит место в раскладке; само меню лежит поверх неё
+          и при наведении (или фокусе с клавиатуры) раскрывается вправо поверх
+          игры, показывая подписи. Контент при этом не сдвигается. */}
+      <div className="sidebar-rail">
+        <nav className="sidebar" aria-label="Меню расследования">
+          {ITEMS.map((item) => (
+            <button
+              key={item.id}
+              className={`sidebar-btn ${active === item.id ? "active" : ""}`}
+              onClick={() => onChange(item.id)}
+              aria-label={item.label}
+            >
+              <span className="sidebar-icon" aria-hidden="true">{item.icon}</span>
+              <span className="sidebar-text">{item.label}</span>
+            </button>
+          ))}
 
-        <button
-          className="sidebar-btn"
-          title={muted ? "Звуки выключены — включить" : "Звуки включены — выключить"}
-          aria-pressed={!muted}
-          onClick={toggleSound}
-        >
-          <span className="sidebar-ico">{muted ? "🔇" : "🔊"}</span>
-          <span className="sidebar-text">{muted ? "Звук выключен" : "Звук включён"}</span>
-        </button>
-
-        {IS_DEV && (
           <button
             className="sidebar-btn"
-            title="Начать заново (только для тестов)"
-            onClick={() => setConfirmOpen(true)}
+            aria-label={muted ? "Звук выключен — включить" : "Звук включён — выключить"}
+            aria-pressed={!muted}
+            onClick={toggleSound}
           >
-            <span className="sidebar-ico">🔄</span>
-            <span className="sidebar-text">Начать заново</span>
+            <span className="sidebar-icon" aria-hidden="true">{muted ? "🔇" : "🔊"}</span>
+            <span className="sidebar-text">{muted ? "Звук выключен" : "Звук включён"}</span>
           </button>
-        )}
 
-        {/* Выход в кабинет: прогресс партии хранится на сервере, ничего не теряется */}
-        <a className="sidebar-btn sidebar-exit" href="/cabinet" title="В кабинет">
-          <span className="sidebar-ico">🗄</span>
-          <span className="sidebar-text">В кабинет</span>
-        </a>
-      </nav>
+          {IS_DEV && (
+            <button
+              className="sidebar-btn"
+              aria-label="Начать заново (только для тестов)"
+              onClick={() => setConfirmOpen(true)}
+            >
+              <span className="sidebar-icon" aria-hidden="true">🔄</span>
+              <span className="sidebar-text">Начать заново</span>
+            </button>
+          )}
+
+          {/* Выход в кабинет: прогресс партии хранится на сервере, ничего не теряется */}
+          <a className="sidebar-btn sidebar-exit" href="/cabinet" aria-label="В кабинет">
+            <span className="sidebar-icon" aria-hidden="true">🗄</span>
+            <span className="sidebar-text">В кабинет</span>
+          </a>
+        </nav>
+      </div>
 
       {confirmOpen && (
         <div

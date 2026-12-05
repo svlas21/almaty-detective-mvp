@@ -2,6 +2,7 @@ import RichText, { tp } from "@/components/RichText";
 import Signature from "@/components/Signature";
 import { AttachedStamp, CORNERS, CornerStamp, RoundSeal, SEALS, stampsFor } from "@/components/Stamps";
 import { useCase } from "@/components/CaseContext";
+import { MONTHS_GEN } from "@/lib/gameClock";
 
 export type EvidenceKind = "thing" | "testimony" | "expertise" | "document";
 
@@ -113,8 +114,9 @@ export default function EvidenceForm({ kind, name, text, sheet, place, signer, c
       <div className="ev-form-row">
         <span className="ev-form-fill">г. Алматы</span>
         <span className="ev-form-date">
-          «<span className="ev-form-fill">25</span>» <span className="ev-form-fill">ноября</span> 19
-          <span className="ev-form-fill">96</span> г.
+          «<span className="ev-form-fill">{caseCfg.start.getDate()}</span>»{" "}
+          <span className="ev-form-fill">{MONTHS_GEN[caseCfg.start.getMonth()]}</span> 19
+          <span className="ev-form-fill">{String(caseCfg.start.getFullYear()).slice(2)}</span> г.
         </span>
       </div>
 

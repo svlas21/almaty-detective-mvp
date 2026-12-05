@@ -13,6 +13,8 @@ export type ReactionRule = {
   group?: string;
   /** Реплика, если сцена группы уже прошла другим вариантом. */
   repeat_text?: string;
+  /** Озвучка repeat_text; нет — повтор звучит без голоса. */
+  repeat_audio_url?: string | null;
   /** Резервная реплика: только если ни одна основная реакция на эту улику не готова. */
   fallback?: boolean;
   /** Поздний вариант: если готов, текст перечисленных реакций не показывается (их выдачи сохраняются). */
@@ -79,7 +81,11 @@ export function resolveReactionRules(
     const alreadyGiven = ruleGrants.length > 0 && ruleGrants.every((id) => collected.includes(id));
     if (rule.group && alreadyGiven) {
       const repeat = rule.repeat_text ?? RULE_GROUP_REPEAT;
-      if (!texts.includes(repeat)) texts.push(repeat);
+      if (!texts.includes(repeat)) {
+        texts.push(repeat);
+        // своя озвучка повтора есть только у repeat_text; общая заглушка RULE_GROUP_REPEAT — без звука
+        audios.push(rule.repeat_text ? rule.repeat_audio_url ?? null : null);
+      }
       continue;
     }
     texts.push(rule.text);

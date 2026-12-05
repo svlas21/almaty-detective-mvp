@@ -1,0 +1,182 @@
+[
+ {
+  "id": "intro",
+  "note": "первая реплика",
+  "db": {
+   "table": "characters",
+   "id": "7d156d1f-aff0-56d0-94e8-f23743dd650e",
+   "column": "intro_audio_url"
+  },
+  "text": "Плёнку сдавал, да. Забрал в четверг, всё нормально.",
+  "tag": "спокойно"
+ },
+ {
+  "id": "q0",
+  "note": "вопрос: Где вы были вчера вечером?",
+  "db": {
+   "table": "characters",
+   "id": "7d156d1f-aff0-56d0-94e8-f23743dd650e",
+   "column": "fixed_questions",
+   "index": 0,
+   "key": "audio_url"
+  },
+  "text": "На барахолке стоял до темноты. А после сюда, в гараж.",
+  "tag": "небрежно"
+ },
+ {
+  "id": "q1",
+  "note": "вопрос: Чья олимпийка на гвозде?",
+  "db": {
+   "table": "characters",
+   "id": "7d156d1f-aff0-56d0-94e8-f23743dd650e",
+   "column": "fixed_questions",
+   "index": 1,
+   "key": "audio_url"
+  },
+  "text": "Моя. А что?… Берите, не жалко.",
+  "tag": "насторожённо"
+ },
+ {
+  "id": "q2",
+  "note": "вопрос: Что вы жгли в бочке?",
+  "db": {
+   "table": "characters",
+   "id": "7d156d1f-aff0-56d0-94e8-f23743dd650e",
+   "column": "fixed_questions",
+   "index": 2,
+   "key": "audio_url"
+  },
+  "text": "Мусор. Ветошь, бумагу… Смотрите сами.",
+  "tag": "равнодушно"
+ },
+ {
+  "id": "q3",
+  "note": "вопрос: Откатаем пальцы для сравнения.",
+  "db": {
+   "table": "characters",
+   "id": "7d156d1f-aff0-56d0-94e8-f23743dd650e",
+   "column": "fixed_questions",
+   "index": 3,
+   "key": "audio_url"
+  },
+  "text": "Это обязательно? Ну катайте, начальник.",
+  "tag": "недовольно"
+ },
+ {
+  "id": "K1",
+  "note": "реакция на «Контрольный отпечаток 10×15»",
+  "db": {
+   "table": "characters",
+   "id": "7d156d1f-aff0-56d0-94e8-f23743dd650e",
+   "column": "reaction_rules",
+   "match": "K1",
+   "key": "audio_url"
+  },
+  "text": "Это не моя машина. Стою рядом, и что?",
+  "tag": "холодно"
+ },
+ {
+  "id": "K2",
+  "note": "реакция на «Справка ИВЦ: машина на снимке»",
+  "db": {
+   "table": "characters",
+   "id": "7d156d1f-aff0-56d0-94e8-f23743dd650e",
+   "column": "reaction_rules",
+   "match": "K2",
+   "key": "audio_url"
+  },
+  "text": "Угнана? Я откуда знал. Попросили подержать в гараже.",
+  "tag": "нервно"
+ },
+ {
+  "id": "K3",
+  "note": "реакция на «Заключение ЭКО: вдавленный текст»",
+  "db": {
+   "table": "characters",
+   "id": "7d156d1f-aff0-56d0-94e8-f23743dd650e",
+   "column": "reaction_rules",
+   "match": "K3",
+   "key": "audio_url"
+  },
+  "text": "Ну сдавал плёнку. Кто её не сдаёт?",
+  "tag": "равнодушно"
+ },
+ {
+  "id": "K4",
+  "note": "реакция на «Заключение СМЭ: кровь на олимпийке»",
+  "db": {
+   "table": "characters",
+   "id": "7d156d1f-aff0-56d0-94e8-f23743dd650e",
+   "column": "reaction_rules",
+   "match": "K4",
+   "key": "audio_url"
+  },
+  "text": "Это… порезался. На прошлой неделе.",
+  "tag": "растерянно"
+ },
+ {
+  "id": "K5",
+  "note": "реакция на «Заключение ЭКО: штатив и Колесников»",
+  "db": {
+   "table": "characters",
+   "id": "7d156d1f-aff0-56d0-94e8-f23743dd650e",
+   "column": "reaction_rules",
+   "match": "K5",
+   "key": "audio_url"
+  },
+  "text": "Он сказал: пять сотен, и плёнку отдаст. Я отдал деньги, а он смеётся: «Через месяц ещё приходи». Штатив рядом стоял… Я не хотел.",
+  "tag": "подавленно"
+ },
+ {
+  "id": "K5-repeat",
+  "note": "повтор после признания (repeat_text K5); движок пока не играет звук повтора",
+  "db": {
+   "table": "characters",
+   "id": "7d156d1f-aff0-56d0-94e8-f23743dd650e",
+   "column": "reaction_rules",
+   "match": "K5",
+   "key": "repeat_audio_url"
+  },
+  "text": "Я всё сказал. Больше мне добавить нечего.",
+  "tag": "глухо"
+ },
+ {
+  "id": "K6",
+  "note": "реакция на «Заключение СМЭ по Мельникову»",
+  "db": {
+   "table": "characters",
+   "id": "7d156d1f-aff0-56d0-94e8-f23743dd650e",
+   "column": "reaction_rules",
+   "match": "K6",
+   "key": "audio_url"
+  },
+  "text": "Вечером? Я на барахолке стоял. Не знаю ничего.",
+  "tag": "уклончиво"
+ },
+ {
+  "id": "K7",
+  "note": "реакция на «Тело Мельникова»",
+  "db": {
+   "table": "characters",
+   "id": "7d156d1f-aff0-56d0-94e8-f23743dd650e",
+   "column": "reaction_rules",
+   "match": "K7",
+   "key": "audio_url"
+  },
+  "text": "Жалко мужика. Я его почти не знал: плёнку сдал, плёнку забрал.",
+  "tag": "равнодушно"
+ },
+ {
+  "id": "K8",
+  "note": "реакция на «Справка ИВЦ: Колесников В. Г.»",
+  "db": {
+   "table": "characters",
+   "id": "7d156d1f-aff0-56d0-94e8-f23743dd650e",
+   "column": "reaction_rules",
+   "match": "K8",
+   "key": "audio_url"
+  },
+  "text": "Ну, я. Гараж мой, на барахолке стою, не скрываю. Дальше что?",
+  "tag": "с вызовом"
+ }
+]

@@ -4,22 +4,39 @@ import { useEffect, useRef, useState } from "react";
 import RichText from "@/components/RichText";
 import { carriage, key, preloadKeys } from "@/lib/sfx";
 
-// Тексты, которые уже печатались в этой вкладке: при повторном показе — сразу целиком, без звука.
-const SEEN_KEY = "typed-seen";
-let seen: Set<string> | null = null;
+// Тексты, которые уже печатались в этой партии: при повторном показе — сразу целиком, без звука.
+// Память своя у каждой партии (а не у вкладки), поэтому новая игра и «Начать заново»
+// снова печатают всё со звуком.
+function seenKey(): string {
+  const m = typeof window !== "undefined" ? window.location.pathname.match(/\/game\/([^/]+)/) : null;
+  return m ? `typed-seen:${m[1]}` : "typed-seen";
+}
+let seen: { key: string; set: Set<string> } | null = null;
 function hash(t: string): string {
   let h = 5381;
   for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
   return (h >>> 0).toString(36) + t.length.toString(36);
 }
 function seenSet(): Set<string> {
-  if (seen) return seen;
+  const key = seenKey();
+  if (seen && seen.key === key) return seen.set;
+  let set: Set<string>;
   try {
-    seen = new Set(JSON.parse(window.sessionStorage.getItem(SEEN_KEY) || "[]"));
+    set = new Set(JSON.parse(window.localStorage.getItem(key) || "[]"));
   } catch {
-    seen = new Set();
+    set = new Set();
   }
-  return seen;
+  seen = { key, set };
+  return set;
+}
+/** Забыть напечатанное в партии (новая игра или «Начать заново»). */
+export function forgetTyped(sessionId: string) {
+  try {
+    window.localStorage.removeItem(`typed-seen:${sessionId}`);
+  } catch {
+    /* хранилище недоступно */
+  }
+  if (seen?.key === `typed-seen:${sessionId}`) seen = null;
 }
 function wasSeen(t: string): boolean {
   return typeof window !== "undefined" && seenSet().has(hash(t));
@@ -28,7 +45,7 @@ function markSeen(t: string) {
   const s = seenSet();
   s.add(hash(t));
   try {
-    window.sessionStorage.setItem(SEEN_KEY, JSON.stringify([...s].slice(-500)));
+    window.localStorage.setItem(seenKey(), JSON.stringify([...s].slice(-500)));
   } catch {
     /* без хранилища — помним до перезагрузки */
   }

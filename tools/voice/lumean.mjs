@@ -219,7 +219,9 @@ const loadLines = (ch) => {
   // --only scene3 (или scene1,scene3): озвучить только эти реплики, остальные файлы не трогать
   const only = args().only ? String(args().only).split(",").map((x) => x.trim()) : null;
   const all = JSON.parse(readFileSync(f, "utf8")).map((l) => ({ ...l, text: speak(l.text) }));
-  let picked = only ? all.filter((l) => only.includes(l.id)) : all;
+  // "copy_of": реплика с тем же текстом, что у другой; не озвучивается, generate копирует mp3
+  loadLines.copies = all.filter((l) => l.copy_of);
+  let picked = (only ? all.filter((l) => only.includes(l.id)) : all).filter((l) => !l.copy_of);
   // --missing: только реплики, для которых ещё нет mp3 в папке озвучки
   if (args().missing) picked = picked.filter((l) => !existsSync(join(OUT, ch, args().lines || "test", `${l.id}.mp3`)));
   if (only && !picked.length) fail(`В ${f} нет реплик ${only.join(", ")}`);
@@ -272,13 +274,14 @@ async function estimate() {
   const lines = loadLines(ch);
   let tokens = 0, lmc = 0, chars = 0;
   for (const l of lines) {
-    const d = await api("POST", "/orders/chunks/preview", { template_id: st.template_id, input_text: l.text });
+    // тот же текст, что уйдёт в заказ: у v3 — с [тегом]
+    const d = await api("POST", "/orders/chunks/preview", { template_id: st.template_id, input_text: withTag(l, st) });
     const s = d.summary || d;
     tokens += Number(s.total_price_units || 0);
     lmc += Number(s.cost_lmc || 0);
     chars += l.text.length;
     console.log(`  ${l.id.padEnd(6)} озвучено ${s.voiced_length ?? "?"} зн. → ${s.total_price_units ?? "?"} токенов${s.cost_lmc != null ? `, ${s.cost_lmc} LMC` : ""}${s.min_billable_chars ? ` (минимум ${s.min_billable_chars} зн.)` : ""}`);
-    if (args().show) console.log("         " + l.text);
+    if (args().show) console.log("         " + withTag(l, st));
   }
   console.log(`\nИтого ${lines.length} реплик, ${chars} знаков: ${tokens} токенов${lmc ? `, ≈ ${lmc.toFixed(2)} LMC` : ""}. Ничего не списано.`);
   console.log(`Озвучить: node tools/voice/lumean.mjs generate --character ${ch}`);
@@ -353,6 +356,10 @@ async function generate() {
    }
    failed = 0;
    await new Promise((r) => setTimeout(r, 4000)); // пауза между заказами, чтобы Lumean не блокировал
+  }
+  for (const c of loadLines.copies || []) {
+    const from = join(dir, `${c.copy_of}.mp3`);
+    if (existsSync(from)) (writeFileSync(join(dir, `${c.id}.mp3`), readFileSync(from)), console.log(`  ⧉ ${c.id}: копия ${c.copy_of}.mp3`));
   }
   console.log(`\nПослушать: open ${dir}`);
 }

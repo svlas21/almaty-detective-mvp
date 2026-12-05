@@ -1,5 +1,8 @@
 "use client";
 
+import { useParams } from "next/navigation";
+import { useCase } from "@/components/CaseContext";
+
 /**
  * Памятка следователю: как устроена игра. Оформлена как служебная памятка
  * ГУВД — пронумерованные пункты на бумаге, без спойлеров по делу.
@@ -100,6 +103,14 @@ const TIPS = [
 ];
 
 export default function HelpGuide() {
+  const { sessionId } = useParams<{ sessionId: string }>();
+  const hasTutorial = !!useCase().tutorial;
+  const restartTutorial = () => {
+    try {
+      window.localStorage.removeItem(`tutorial:${sessionId}`);
+    } catch {}
+    window.location.reload();
+  };
   return (
     <div className="help">
       <div className="help-sheet">
@@ -108,6 +119,13 @@ export default function HelpGuide() {
           <h2 className="help-title">Памятка следователю</h2>
           <div className="help-meta">Для служебного пользования</div>
         </header>
+        {hasTutorial && (
+          <p style={{ textAlign: "center", margin: "0 0 18px" }}>
+            <button className="btn" onClick={restartTutorial}>
+              Показать подсказки обучения заново
+            </button>
+          </p>
+        )}
 
         <ol className="help-list">
           {SECTIONS.map((s, i) => (
